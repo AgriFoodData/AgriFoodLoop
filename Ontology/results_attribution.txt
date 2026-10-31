@@ -1,0 +1,37 @@
+K1       apple juice line, finished batch -- dryMatter of JUP-2026-0007 (declared 90 kg), 3 rounds
+         from APP-2026-0007  share 0.6  load 90.000000 kg
+         path p_juicePasteurised <- p_juiceRaw <- p_apples  share 0.6
+         sum 90.000000 kg, residual 0.000000 kg -> consistent (tolerance 0.001 kg)
+K1w      apple juice line, finished batch (water) -- water of JUP-2026-0007 (declared 658 kg), 3 rounds
+         from APP-2026-0007  share 0.774117651171123  load 658.000003 kg
+         path p_juicePasteurised <- p_juiceRaw <- p_apples  share 0.774117651171123
+         sum 658.000003 kg, residual 0.000003 kg -> consistent (tolerance 0.001 kg)
+K1-N7b   as K1, S2 without dry-matter coefficients -- dryMatter of JUP-2026-0007 (declared 90 kg), 1 rounds
+         INCOMPLETE: unresolved p_juicePasteurised <- p_juiceRaw (S2_pasteurisation coefficient missing)
+P3       two delivery lots -- dryMatter of JUC-AB (declared 60 kg), 2 rounds
+         from APP-A          share 0.6  load 36.000000 kg
+         from APP-B          share 0.6  load 24.000000 kg
+         path J <- A  share 0.6
+         path J <- B  share 0.6
+         sum 60.000000 kg, residual 0.000000 kg -> consistent (tolerance 0.001 kg)
+P4       split and merge -- dryMatter of JUC-C (declared 90 kg), 4 rounds
+         from APP-C          share 0.6  load 90.000000 kg
+         path F <- J1 <- C1 <- C  share 0.36
+         path F <- J2 <- C2 <- C  share 0.24
+         sum 90.000000 kg, residual 0.000000 kg -> consistent (tolerance 0.001 kg)
+P5-out   storage: output batch -- dryMatter of JUC-O (declared 12 kg), 2 rounds
+         from JUC-J          share 0.5333333333333333333333333333  load 8.000000 kg
+         from JUC-K          share 0.5333333333333333333333333333  load 4.000000 kg
+         path O <- J  share 0.5333333333333333333333333333
+         path O <- K  share 0.5333333333333333333333333333
+         sum 12.000000 kg, residual 0.000000 kg -> consistent (tolerance 0.001 kg)
+P5-stock storage: closing stock -- dryMatter of R (declared 10.5 kg), 2 rounds
+         from JUC-J          share 0.4666666666666666666666666667  load 7.000000 kg
+         from JUC-K          share 0.4666666666666666666666666667  load 3.500000 kg
+         path R <- J  share 0.4666666666666666666666666667
+         path R <- K  share 0.4666666666666666666666666667
+         sum 10.500000 kg, residual 0.000000 kg -> consistent (tolerance 0.001 kg)
+P7       pectin from the juice line's pomace -- dryMatter of PEC-2026-0007 (declared 9 kg), 3 rounds
+         from APP-2026-0007  share 0.06  load 9.000000 kg
+         path p_pectin <- p_pomace <- p_apples  share 0.06
+         sum 9.000000 kg, residual 0.000000 kg -> consistent (tolerance 0.001 kg)

@@ -1,0 +1,217 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix ex:   <https://example.org/agrifoodloop/algae#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix sosa: <http://www.w3.org/ns/sosa/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+
+########################################################################
+# Beispiel Mikroalgen-Photobioreaktor (v0.5.0) — Bezugsperiode 1 Tag
+#   Quelle Prozesswasser --> Aufbereitung --> (Nährmedium) --> PBR <-- CO2 (Quelle)
+#   PBR (reaktiv) --> Algensuspension --> Ernte/Zentrifuge --> Biomasse (Senke)
+#   Nebenströme: Filtrat (Abwasser), O2 (Emission), Rückwasser (Recycling)
+#   massKg = Masse je Bezugsperiode (kg/Tag). hasThroughput = Anzeigerate.
+#   v0.5.0: Nullgehalte explizit, vollständige Zusammensetzungen, Transferkoeffizienten
+#   an Aufbereitung und Ernte (aus den Gehalten abgeleitet). Keine Toleranzen deklariert:
+#   die Shapes verwenden den Default 0.001 kg. Die PBR-Werte sind gerundete Nennwerte und
+#   nicht stöchiometrisch abgeglichen (keine Elementbilanz).
+########################################################################
+
+# --- Stoffe (Wasser und Trockenmasse sind in der Ontologie definiert) ---
+msf:co2       a msf:Substance ; skos:prefLabel "Kohlendioxid"@de ; msf:alignedChemicalEntity obo:CHEBI_16526 .
+msf:o2        a msf:Substance ; skos:prefLabel "Sauerstoff"@de ; msf:alignedChemicalEntity obo:CHEBI_15379 .
+
+# --- Materialarten (FoodOn/ChEBI-Verweise illustrativ) ---
+ex:processWater a owl:NamedIndividual ; skos:prefLabel "Prozesswasser"@de .
+ex:algaeBiomass a owl:NamedIndividual ; skos:prefLabel "Algenbiomasse"@de .
+ex:co2gas       a owl:NamedIndividual ; skos:prefLabel "CO2 (BHKW)"@de ; rdfs:seeAlso obo:CHEBI_16526 .
+
+# --- Produktionssystem (Bezugsperiode 1 Tag) ---
+ex:algaeLine a msf:ProductionSystem ; rdfs:label "Algen-Photobioreaktor-Linie"@de ;
+    msf:referencePeriod "P1D" ;
+    obo:BFO_0000117 ex:S_prep , ex:pbr , ex:harvest ,
+                    ex:F_water , ex:F_medium , ex:F_filtrate , ex:F_co2 ,
+                    ex:F_suspension , ex:F_o2 , ex:F_biomass , ex:F_returnwater .
+
+# --- Rand-Knoten (Quellen/Senken) ---
+ex:src_water   a msf:MaterialSource ; rdfs:label "Prozesswasser (D&T)"@de .
+ex:src_co2     a msf:MaterialSource ; rdfs:label "CO2 (BHKW)"@de .
+ex:sink_biomass a msf:MaterialSink ; rdfs:label "Algenbiomasse"@de .
+ex:sink_water   a msf:MaterialSink ; rdfs:label "Abwasser/Recycling"@de .
+
+# --- Betriebsmittel (Equipment) ---
+ex:eq_pbr a msf:Equipment ; rdfs:label "Photobioreaktor AlgaeTube PBR-8"@de ;
+    msf:ratedPowerKW "12"^^xsd:decimal ;
+    msf:hasQuality ex:q_pbr_power ; sosa:hosts ex:sensor_power .
+ex:q_pbr_power a msf:Power ; qudt:hasQuantityValue [ a qudt:QuantityValue ;
+    qudt:numericValue "12"^^xsd:double ; qudt:unit unit:KiloW ; qudt:hasQuantityKind quantitykind:Power ] .
+ex:eq_prep a msf:Equipment ; rdfs:label "Aufbereitung/Filteranlage"@de ; sosa:hosts ex:sensor_flow .
+
+# --- Prozessknoten ---
+ex:S_prep a msf:SeparationStep ; rdfs:label "Aufbereitung/Filter"@de ;
+    obo:BFO_0000063 ex:pbr ; msf:usesEquipment ex:eq_prep ;
+    msf:stepConsumes ex:p_water ; msf:stepProduces ex:p_medium , ex:p_filtrate ;
+    msf:hasTransferCoefficient ex:tc_prep_w_medium , ex:tc_prep_w_filtrate .
+
+ex:pbr a msf:ReactiveStep ; rdfs:label "Photobioreaktor"@de ;
+    obo:BFO_0000063 ex:harvest ; msf:usesEquipment ex:eq_pbr ;
+    msf:stepConsumes ex:p_medium , ex:p_co2 ; msf:stepProduces ex:p_suspension , ex:p_o2 .
+
+ex:harvest a msf:SeparationStep ; rdfs:label "Ernte/Zentrifuge"@de ;
+    msf:stepConsumes ex:p_suspension ; msf:stepProduces ex:p_biomass , ex:p_returnwater ;
+    msf:hasTransferCoefficient ex:tc_h_w_biomass , ex:tc_h_w_return , ex:tc_h_dm_biomass , ex:tc_h_dm_return .
+
+# --- Portionen ---
+ex:p_water a msf:BulkPortion ; rdfs:label "Prozesswasser"@de ;
+    msf:massKg "30000"^^xsd:decimal ; msf:compositionComplete true ; msf:hasMaterialType ex:processWater ;
+    msf:hasQuality ex:q_water_state ; msf:bearsRole ex:role_water_feed ;
+    msf:hasSubstanceContent ex:sc_water_w .
+ex:q_water_state a msf:LiquidState .
+ex:sc_water_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "30000"^^xsd:decimal .
+
+ex:p_medium a msf:BulkPortion ; rdfs:label "Nährmedium"@de ;
+    msf:massKg "28000"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:p_water ;
+    msf:hasQuality ex:q_medium_state ; msf:bearsRole ex:role_medium_main , ex:role_medium_feed ;
+    msf:hasSubstanceContent ex:sc_medium_w , ex:sc_medium_co2 , ex:sc_medium_dm , ex:sc_medium_o2 .
+ex:q_medium_state a msf:LiquidState .
+ex:sc_medium_w   a msf:SubstanceContent ; msf:ofSubstance msf:water     ; msf:massKg "28000"^^xsd:decimal .
+ex:sc_medium_co2 a msf:SubstanceContent ; msf:ofSubstance msf:co2       ; msf:massKg "0"^^xsd:decimal .
+ex:sc_medium_dm  a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "0"^^xsd:decimal .
+ex:sc_medium_o2  a msf:SubstanceContent ; msf:ofSubstance msf:o2        ; msf:massKg "0"^^xsd:decimal .
+
+ex:p_filtrate a msf:BulkPortion ; rdfs:label "Filterrückstand"@de ;
+    msf:massKg "2000"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:p_water ;
+    msf:bearsRole ex:role_filtrate ; msf:hasSubstanceContent ex:sc_filtrate_w .
+ex:sc_filtrate_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "2000"^^xsd:decimal .
+
+ex:p_co2 a msf:BulkPortion ; rdfs:label "CO2-Zufuhr"@de ;
+    msf:massKg "288"^^xsd:decimal ; msf:compositionComplete true ; msf:hasMaterialType ex:co2gas ;
+    msf:hasQuality ex:q_co2_state ; msf:bearsRole ex:role_co2_feed ;
+    msf:hasSubstanceContent ex:sc_co2 , ex:sc_co2_w , ex:sc_co2_dm , ex:sc_co2_o2 .
+ex:q_co2_state a msf:GaseousState .
+ex:sc_co2    a msf:SubstanceContent ; msf:ofSubstance msf:co2       ; msf:massKg "288"^^xsd:decimal .
+ex:sc_co2_w  a msf:SubstanceContent ; msf:ofSubstance msf:water     ; msf:massKg "0"^^xsd:decimal .
+ex:sc_co2_dm a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "0"^^xsd:decimal .
+ex:sc_co2_o2 a msf:SubstanceContent ; msf:ofSubstance msf:o2        ; msf:massKg "0"^^xsd:decimal .
+
+ex:p_suspension a msf:BulkPortion ; rdfs:label "Algensuspension"@de ;
+    msf:massKg "28188"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:p_medium , ex:p_co2 ;
+    msf:hasQuality ex:q_susp_state ;
+    msf:hasSubstanceContent ex:sc_susp_w , ex:sc_susp_dm , ex:sc_susp_co2 , ex:sc_susp_o2 .
+ex:q_susp_state a msf:LiquidState .
+ex:sc_susp_w   a msf:SubstanceContent ; msf:ofSubstance msf:water     ; msf:massKg "28180"^^xsd:decimal .
+ex:sc_susp_dm  a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "8"^^xsd:decimal .
+ex:sc_susp_co2 a msf:SubstanceContent ; msf:ofSubstance msf:co2       ; msf:massKg "0"^^xsd:decimal .
+ex:sc_susp_o2  a msf:SubstanceContent ; msf:ofSubstance msf:o2        ; msf:massKg "0"^^xsd:decimal .
+
+ex:p_o2 a msf:BulkPortion ; rdfs:label "Sauerstoff"@de ;
+    msf:massKg "100"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:p_medium ;
+    msf:hasQuality ex:q_o2_state ; msf:bearsRole ex:role_o2 ;
+    msf:hasSubstanceContent ex:sc_o2 , ex:sc_o2_w , ex:sc_o2_co2 , ex:sc_o2_dm .
+ex:q_o2_state a msf:GaseousState .
+ex:sc_o2     a msf:SubstanceContent ; msf:ofSubstance msf:o2        ; msf:massKg "100"^^xsd:decimal .
+ex:sc_o2_w   a msf:SubstanceContent ; msf:ofSubstance msf:water     ; msf:massKg "0"^^xsd:decimal .
+ex:sc_o2_co2 a msf:SubstanceContent ; msf:ofSubstance msf:co2       ; msf:massKg "0"^^xsd:decimal .
+ex:sc_o2_dm  a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "0"^^xsd:decimal .
+
+ex:p_biomass a msf:BulkPortion ; rdfs:label "Algenbiomasse (Konzentrat)"@de ;
+    msf:massKg "80"^^xsd:decimal ; msf:compositionComplete true ; msf:hasMaterialType ex:algaeBiomass ;
+    msf:derivedFrom ex:p_suspension ;
+    msf:bearsRole ex:role_biomass ; msf:hasSubstanceContent ex:sc_bio_w , ex:sc_bio_dm .
+ex:sc_bio_w  a msf:SubstanceContent ; msf:ofSubstance msf:water     ; msf:massKg "72"^^xsd:decimal .
+ex:sc_bio_dm a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "8"^^xsd:decimal .
+
+ex:p_returnwater a msf:BulkPortion ; rdfs:label "Rückwasser"@de ;
+    msf:massKg "28108"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:p_suspension ;
+    msf:bearsRole ex:role_returnwater ; msf:hasSubstanceContent ex:sc_rw_w , ex:sc_rw_dm .
+ex:sc_rw_w  a msf:SubstanceContent ; msf:ofSubstance msf:water     ; msf:massKg "28108"^^xsd:decimal .
+ex:sc_rw_dm a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "0"^^xsd:decimal .
+
+# --- Stoffströme (massKg = kg/Tag; hasThroughput = Anzeigerate) ---
+ex:F_water a msf:ImportFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "Prozesswasser 30 m³/Tag"@de ;
+    msf:transfersPortion ex:p_water ; msf:originatesFrom ex:src_water ; msf:entersInto ex:S_prep ;
+    msf:massKg "30000"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_water_w ;
+    msf:hasThroughput [ a qudt:QuantityValue ; qudt:numericValue "30"^^xsd:double ; qudt:unit unit:M3-PER-DAY ] .
+
+ex:F_medium a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "Nährmedium 28 m³/Tag"@de ;
+    msf:transfersPortion ex:p_medium ; msf:originatesFrom ex:S_prep ; msf:entersInto ex:pbr ;
+    msf:massKg "28000"^^xsd:decimal ;
+    msf:hasSubstanceContent ex:sc_medium_w , ex:sc_medium_co2 , ex:sc_medium_dm , ex:sc_medium_o2 ;
+    msf:hasThroughput [ a qudt:QuantityValue ; qudt:numericValue "28"^^xsd:double ; qudt:unit unit:M3-PER-DAY ] .
+
+ex:F_filtrate a msf:ExportFlow , msf:WasteFlow , msf:ProductFlow ; rdfs:label "Filtrat"@de ;
+    msf:transfersPortion ex:p_filtrate ; msf:originatesFrom ex:S_prep ; msf:entersInto ex:sink_water ;
+    msf:massKg "2000"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_filtrate_w ; msf:hasDestination msf:Sewer .
+
+ex:F_co2 a msf:ImportFlow , msf:ProductFlow ; rdfs:label "CO2 12 kg/h"@de ;
+    msf:transfersPortion ex:p_co2 ; msf:originatesFrom ex:src_co2 ; msf:entersInto ex:pbr ;
+    msf:massKg "288"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_co2 , ex:sc_co2_w , ex:sc_co2_dm , ex:sc_co2_o2 ;
+    msf:hasThroughput [ a qudt:QuantityValue ; qudt:numericValue "12"^^xsd:double ; qudt:unit unit:KiloGM-PER-HR ; qudt:hasQuantityKind quantitykind:MassFlowRate ] .
+
+ex:F_suspension a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "Algensuspension"@de ;
+    msf:transfersPortion ex:p_suspension ; msf:originatesFrom ex:pbr ; msf:entersInto ex:harvest ;
+    msf:massKg "28188"^^xsd:decimal ;
+    msf:hasSubstanceContent ex:sc_susp_w , ex:sc_susp_dm , ex:sc_susp_co2 , ex:sc_susp_o2 .
+
+ex:F_o2 a msf:ExportFlow , msf:EmissionFlow ; rdfs:label "Sauerstoff (Emission)"@de ;
+    msf:transfersPortion ex:p_o2 ; msf:originatesFrom ex:pbr ;
+    msf:massKg "100"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_o2 , ex:sc_o2_w , ex:sc_o2_co2 , ex:sc_o2_dm .
+
+ex:F_biomass a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "Biomasse 8 kg TM/Tag"@de ;
+    msf:transfersPortion ex:p_biomass ; msf:originatesFrom ex:harvest ; msf:entersInto ex:sink_biomass ;
+    msf:massKg "80"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_bio_w , ex:sc_bio_dm ;
+    msf:hasThroughput [ a qudt:QuantityValue ; qudt:numericValue "80"^^xsd:double ; qudt:unit unit:KiloGM-PER-DAY ] .
+
+ex:F_returnwater a msf:ExportFlow , msf:CoProductFlow , msf:ProductFlow ; rdfs:label "Rückwasser"@de ;
+    msf:transfersPortion ex:p_returnwater ; msf:originatesFrom ex:harvest ; msf:entersInto ex:sink_water ;
+    msf:massKg "28108"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_rw_w , ex:sc_rw_dm ;
+    msf:hasDestination msf:BioMaterialProcessing .
+
+# --- Transferkoeffizienten (aus den Gehalten abgeleitet, 8 Nachkommastellen) ---
+ex:tc_prep_w_medium   a msf:TransferCoefficient ; msf:ofSubstance msf:water ; msf:tcTargetFlow ex:F_medium   ; msf:coefficientValue "0.93333333"^^xsd:decimal .
+ex:tc_prep_w_filtrate a msf:TransferCoefficient ; msf:ofSubstance msf:water ; msf:tcTargetFlow ex:F_filtrate ; msf:coefficientValue "0.06666667"^^xsd:decimal .
+ex:tc_h_w_biomass  a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:F_biomass     ; msf:coefficientValue "0.00255500"^^xsd:decimal .
+ex:tc_h_w_return   a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:F_returnwater ; msf:coefficientValue "0.99744500"^^xsd:decimal .
+ex:tc_h_dm_biomass a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:F_biomass     ; msf:coefficientValue "1.0"^^xsd:decimal .
+ex:tc_h_dm_return  a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:F_returnwater ; msf:coefficientValue "0.0"^^xsd:decimal .
+
+# --- Sensoren als leichte Verweise auf die Connected Systems API ---
+# Die Sensoren tragen nur die statischen Verknüpfungen (Host, Größe, Bezug)
+# plus die CS-Referenzen. Die Messwerte werden live über die CS-API aufgelöst.
+ex:algaeLine msf:csEndpoint "https://cs.example.org/api"^^xsd:anyURI .
+
+ex:sensor_power a sosa:Sensor ; rdfs:label "Leistungssensor PBR"@de ;
+    sosa:isHostedBy ex:eq_pbr ; sosa:observes msf:op_power ;
+    msf:csSystemRef "https://cs.example.org/api/systems/pbr-power-01"^^xsd:anyURI ;
+    msf:hasDatastream ex:ds_power .
+ex:ds_power a msf:Datastream ; rdfs:label "Leistungsaufnahme PBR"@de ;
+    msf:datastreamProperty msf:op_power ;
+    msf:datastreamFeatureOfInterest ex:eq_pbr ;
+    msf:csDatastreamRef "https://cs.example.org/api/datastreams/pbr-power-01/kw"^^xsd:anyURI ;
+    msf:csFeatureRef "https://cs.example.org/api/samplingFeatures/pbr-01"^^xsd:anyURI .
+
+ex:sensor_flow a sosa:Sensor ; rdfs:label "Durchflusssensor Nährmedium"@de ;
+    sosa:isHostedBy ex:eq_prep ; sosa:observes msf:op_throughput ;
+    msf:csSystemRef "https://cs.example.org/api/systems/prep-flow-01"^^xsd:anyURI ;
+    msf:hasDatastream ex:ds_flow .
+ex:ds_flow a msf:Datastream ; rdfs:label "Durchsatz Nährmedium"@de ;
+    msf:datastreamProperty msf:op_throughput ;
+    msf:datastreamFeatureOfInterest ex:F_medium ;
+    msf:csDatastreamRef "https://cs.example.org/api/datastreams/prep-flow-01/m3d"^^xsd:anyURI ;
+    msf:csFeatureRef "https://cs.example.org/api/samplingFeatures/medium-stream"^^xsd:anyURI .
+
+# --- Rollen ---
+ex:role_water_feed  a msf:PrimaryFeedstockRole   ; rdfs:label "Hauptrohstoff Wasser"@de   ; msf:roleRealizedIn ex:S_prep .
+ex:role_medium_main a msf:MainProductRole        ; rdfs:label "Hauptausgang Nährmedium"@de ; msf:roleRealizedIn ex:S_prep .
+ex:role_medium_feed a msf:PrimaryFeedstockRole   ; rdfs:label "Haupteinsatz Nährmedium"@de ; msf:roleRealizedIn ex:pbr .
+ex:role_co2_feed    a msf:AuxiliaryFeedstockRole ; rdfs:label "Hilfsstoff CO2"@de          ; msf:roleRealizedIn ex:pbr .
+ex:role_biomass     a msf:MainProductRole ; rdfs:label "Hauptprodukt Biomasse"@de   ; msf:roleRealizedIn ex:algaeLine .
+ex:role_returnwater a msf:ByProductRole   ; rdfs:label "Nebenprodukt Rückwasser"@de ; msf:roleRealizedIn ex:algaeLine .
+ex:role_o2          a msf:ResidualRole    ; rdfs:label "Reststoff Sauerstoff"@de    ; msf:roleRealizedIn ex:algaeLine .
+ex:role_filtrate    a msf:ResidualRole    ; rdfs:label "Reststoff Filtrat"@de       ; msf:roleRealizedIn ex:algaeLine .

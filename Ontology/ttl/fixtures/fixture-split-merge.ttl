@@ -1,0 +1,89 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix ex:   <https://example.org/agrifoodloop/fixtures/splitmerge#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+########################################################################
+# P4 — Aufteilung und spätere Zusammenführung
+#   Los C (1000 kg, 150 kg TM) wird 60/40 geteilt, getrennt gepresst
+#   (TM-Koeffizient Saft 0,6) und die Säfte werden gemischt (ein Ausgang,
+#   Koeffizient ableitbar). Erwartet: 90 kg TM des Mischsafts aus C,
+#   über zwei Pfade (54 kg + 36 kg).
+########################################################################
+
+ex:line a msf:ProductionSystem ; rdfs:label "Linie mit Aufteilung"@de ;
+    obo:BFO_0000117 ex:Ssplit , ex:P1 , ex:P2 , ex:M ,
+                    ex:FC , ex:FC1 , ex:FC2 , ex:FJ1 , ex:FJ2 , ex:FQ1 , ex:FQ2 , ex:FF .
+
+ex:Ssplit a msf:SeparationStep ; rdfs:label "Aufteilung"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:C ; msf:stepProduces ex:C1 , ex:C2 ;
+    msf:hasTransferCoefficient ex:tcS_w1 , ex:tcS_w2 , ex:tcS_d1 , ex:tcS_d2 .
+ex:P1 a msf:SeparationStep ; rdfs:label "Pressen 1"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:C1 ; msf:stepProduces ex:J1 , ex:Q1 ;
+    msf:hasTransferCoefficient ex:tcP1_wj , ex:tcP1_wq , ex:tcP1_dj , ex:tcP1_dq .
+ex:P2 a msf:SeparationStep ; rdfs:label "Pressen 2"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:C2 ; msf:stepProduces ex:J2 , ex:Q2 ;
+    msf:hasTransferCoefficient ex:tcP2_wj , ex:tcP2_wq , ex:tcP2_dj , ex:tcP2_dq .
+ex:M a msf:MixingStep ; rdfs:label "Mischen"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:J1 , ex:J2 ; msf:stepProduces ex:F .
+
+ex:C  a msf:Batch ; msf:lotIdentifier "APP-C"   ; msf:massKg "1000"^^xsd:decimal ; msf:compositionComplete true ; msf:hasSubstanceContent ex:C_w , ex:C_d .
+ex:C1 a msf:Batch ; msf:lotIdentifier "APP-C-1" ; msf:massKg "600"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:C ; msf:hasSubstanceContent ex:C1_w , ex:C1_d .
+ex:C2 a msf:Batch ; msf:lotIdentifier "APP-C-2" ; msf:massKg "400"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:C ; msf:hasSubstanceContent ex:C2_w , ex:C2_d .
+ex:J1 a msf:Batch ; msf:lotIdentifier "JUC-C-1" ; msf:massKg "462"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:C1 ; msf:hasSubstanceContent ex:J1_w , ex:J1_d .
+ex:Q1 a msf:Batch ; msf:lotIdentifier "POM-C-1" ; msf:massKg "138"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:C1 ; msf:hasSubstanceContent ex:Q1_w , ex:Q1_d .
+ex:J2 a msf:Batch ; msf:lotIdentifier "JUC-C-2" ; msf:massKg "308"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:C2 ; msf:hasSubstanceContent ex:J2_w , ex:J2_d .
+ex:Q2 a msf:Batch ; msf:lotIdentifier "POM-C-2" ; msf:massKg "92"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:C2 ; msf:hasSubstanceContent ex:Q2_w , ex:Q2_d .
+ex:F  a msf:Batch ; msf:lotIdentifier "JUC-C"   ; msf:massKg "770"^^xsd:decimal ; msf:compositionComplete true ; msf:derivedFrom ex:J1 , ex:J2 ; msf:hasSubstanceContent ex:F_w , ex:F_d .
+
+ex:C_w  a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "850"^^xsd:decimal .
+ex:C_d  a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "150"^^xsd:decimal .
+ex:C1_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "510"^^xsd:decimal .
+ex:C1_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "90"^^xsd:decimal .
+ex:C2_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "340"^^xsd:decimal .
+ex:C2_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "60"^^xsd:decimal .
+ex:J1_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "408"^^xsd:decimal .
+ex:J1_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "54"^^xsd:decimal .
+ex:Q1_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "102"^^xsd:decimal .
+ex:Q1_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "36"^^xsd:decimal .
+ex:J2_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "272"^^xsd:decimal .
+ex:J2_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "36"^^xsd:decimal .
+ex:Q2_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "68"^^xsd:decimal .
+ex:Q2_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "24"^^xsd:decimal .
+ex:F_w  a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "680"^^xsd:decimal .
+ex:F_d  a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "90"^^xsd:decimal .
+
+ex:FC  a msf:ImportFlow   , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:C  ; msf:entersInto ex:Ssplit ;
+    msf:massKg "1000"^^xsd:decimal ; msf:hasSubstanceContent ex:C_w , ex:C_d .
+ex:FC1 a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:C1 ; msf:originatesFrom ex:Ssplit ; msf:entersInto ex:P1 ;
+    msf:massKg "600"^^xsd:decimal ; msf:hasSubstanceContent ex:C1_w , ex:C1_d .
+ex:FC2 a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:C2 ; msf:originatesFrom ex:Ssplit ; msf:entersInto ex:P2 ;
+    msf:massKg "400"^^xsd:decimal ; msf:hasSubstanceContent ex:C2_w , ex:C2_d .
+ex:FJ1 a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:J1 ; msf:originatesFrom ex:P1 ; msf:entersInto ex:M ;
+    msf:massKg "462"^^xsd:decimal ; msf:hasSubstanceContent ex:J1_w , ex:J1_d .
+ex:FJ2 a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:J2 ; msf:originatesFrom ex:P2 ; msf:entersInto ex:M ;
+    msf:massKg "308"^^xsd:decimal ; msf:hasSubstanceContent ex:J2_w , ex:J2_d .
+ex:FQ1 a msf:ExportFlow , msf:CoProductFlow , msf:ProductFlow ; msf:transfersPortion ex:Q1 ; msf:originatesFrom ex:P1 ;
+    msf:massKg "138"^^xsd:decimal ; msf:hasSubstanceContent ex:Q1_w , ex:Q1_d ; msf:hasDestination msf:AnimalFeed .
+ex:FQ2 a msf:ExportFlow , msf:CoProductFlow , msf:ProductFlow ; msf:transfersPortion ex:Q2 ; msf:originatesFrom ex:P2 ;
+    msf:massKg "92"^^xsd:decimal ; msf:hasSubstanceContent ex:Q2_w , ex:Q2_d ; msf:hasDestination msf:AnimalFeed .
+ex:FF  a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:F ; msf:originatesFrom ex:M ;
+    msf:massKg "770"^^xsd:decimal ; msf:hasSubstanceContent ex:F_w , ex:F_d .
+
+ex:tcS_w1  a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FC1 ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tcS_w2  a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FC2 ; msf:coefficientValue "0.4"^^xsd:decimal .
+ex:tcS_d1  a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FC1 ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tcS_d2  a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FC2 ; msf:coefficientValue "0.4"^^xsd:decimal .
+ex:tcP1_wj a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FJ1 ; msf:coefficientValue "0.8"^^xsd:decimal .
+ex:tcP1_wq a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FQ1 ; msf:coefficientValue "0.2"^^xsd:decimal .
+ex:tcP1_dj a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FJ1 ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tcP1_dq a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FQ1 ; msf:coefficientValue "0.4"^^xsd:decimal .
+ex:tcP2_wj a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FJ2 ; msf:coefficientValue "0.8"^^xsd:decimal .
+ex:tcP2_wq a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FQ2 ; msf:coefficientValue "0.2"^^xsd:decimal .
+ex:tcP2_dj a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FJ2 ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tcP2_dq a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FQ2 ; msf:coefficientValue "0.4"^^xsd:decimal .

@@ -1,0 +1,53 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix ex:   <https://example.org/agrifoodloop/fixtures/twolots#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+########################################################################
+# P3 — Zwei Lieferchargen mit unterschiedlichem Trockenmassegehalt
+#   A: 400 kg (15 % TM), B: 250 kg (16 % TM) werden gemeinsam gepresst.
+#   Saft-Koeffizient Trockenmasse 0,6 -> erwartete Zurechnung 36 kg (A), 24 kg (B).
+########################################################################
+
+ex:line a msf:ProductionSystem ; rdfs:label "Presslinie zwei Lose"@de ;
+    obo:BFO_0000117 ex:S1 , ex:FA , ex:FB , ex:FJ , ex:FP .
+
+ex:S1 a msf:SeparationStep ; rdfs:label "Pressen"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:A , ex:B ; msf:stepProduces ex:J , ex:P ;
+    msf:hasTransferCoefficient ex:tcWJ , ex:tcWP , ex:tcDJ , ex:tcDP .
+
+ex:A a msf:Batch ; msf:lotIdentifier "APP-A" ; msf:massKg "400"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasSubstanceContent ex:A_w , ex:A_d .
+ex:A_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "340"^^xsd:decimal .
+ex:A_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "60"^^xsd:decimal .
+
+ex:B a msf:Batch ; msf:lotIdentifier "APP-B" ; msf:massKg "250"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasSubstanceContent ex:B_w , ex:B_d .
+ex:B_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "210"^^xsd:decimal .
+ex:B_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "40"^^xsd:decimal .
+
+ex:J a msf:Batch ; msf:lotIdentifier "JUC-AB" ; msf:massKg "500"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:derivedFrom ex:A , ex:B ; msf:hasSubstanceContent ex:J_w , ex:J_d .
+ex:J_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "440"^^xsd:decimal .
+ex:J_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "60"^^xsd:decimal .
+
+ex:P a msf:Batch ; msf:lotIdentifier "POM-AB" ; msf:massKg "150"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:derivedFrom ex:A , ex:B ; msf:hasSubstanceContent ex:P_w , ex:P_d .
+ex:P_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "110"^^xsd:decimal .
+ex:P_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "40"^^xsd:decimal .
+
+ex:FA a msf:ImportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:A ; msf:entersInto ex:S1 ;
+    msf:massKg "400"^^xsd:decimal ; msf:hasSubstanceContent ex:A_w , ex:A_d .
+ex:FB a msf:ImportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:B ; msf:entersInto ex:S1 ;
+    msf:massKg "250"^^xsd:decimal ; msf:hasSubstanceContent ex:B_w , ex:B_d .
+ex:FJ a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:J ; msf:originatesFrom ex:S1 ;
+    msf:massKg "500"^^xsd:decimal ; msf:hasSubstanceContent ex:J_w , ex:J_d .
+ex:FP a msf:ExportFlow , msf:CoProductFlow , msf:ProductFlow ; msf:transfersPortion ex:P ; msf:originatesFrom ex:S1 ;
+    msf:massKg "150"^^xsd:decimal ; msf:hasSubstanceContent ex:P_w , ex:P_d ; msf:hasDestination msf:AnimalFeed .
+
+ex:tcWJ a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FJ ; msf:coefficientValue "0.8"^^xsd:decimal .
+ex:tcWP a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:FP ; msf:coefficientValue "0.2"^^xsd:decimal .
+ex:tcDJ a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FJ ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tcDP a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:FP ; msf:coefficientValue "0.4"^^xsd:decimal .

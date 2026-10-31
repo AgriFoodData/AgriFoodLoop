@@ -1,0 +1,622 @@
+@prefix msf:     <https://w3id.org/agrifoodloop/msf#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+@prefix obo:     <http://purl.obolibrary.org/obo/> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix qudt:    <http://qudt.org/schema/qudt/> .
+@prefix unit:    <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix sosa:    <http://www.w3.org/ns/sosa/> .
+
+########################################################################
+# Ontologie-Metadaten
+########################################################################
+
+<https://w3id.org/agrifoodloop/msf>
+    a owl:Ontology ;
+    dcterms:title "AgriFoodLoop Material & Substance Flow Ontology (AFL-MSF)"@en ;
+    dcterms:title "AgriFoodLoop-Ontologie für Stoff- und Materialströme (AFL-MSF)"@de ;
+    dcterms:description """OWL-2-DL-konformes, BFO-2020-verankertes Modul zur vollständigen und verfolgbaren
+Abbildung von Stoffströmen in der Lebensmittelproduktion. Prozess-Trichotomie: MaterialFlow = Ortsänderung
+(Transfer), ProductionStep = Zustandsänderung (Transformation), Storage = Verweilen (weder Ort- noch
+Zustandsänderung). ProductionSystem ist das mereologische Aggregat (Systemgrenze, Bilanz- und
+Rollenbezugseinheit). Materialportionen werden entlang vier orthogonaler Achsen beschrieben: Art
+(hasMaterialType -> FoodOn/AGRO/ChEBI), Individuierung (Batch vs. BulkPortion), Rolle (FeedstockRole vs.
+ProductRole) und Qualitäten (extensive: Mass/Volume/EnergyContent; intensive: Temperature/Density/
+MoistureContent/pH/StateOfMatter). Massen-/Substanzbilanz und Rollen-Kohärenz werden über SHACL erzwungen."""@de ;
+    dcterms:creator "Bonn Systems GmbH" ;
+    dcterms:contributor "Jan (CTO, Bonn Systems)" ;
+    dcterms:source "AgriFoodLoop (FKZ: 01MN26010A)" ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    owl:versionInfo "0.5.0" ;
+    dcterms:created "2026-07-09"^^xsd:date ;
+    dcterms:modified "2026-10-29"^^xsd:date ;
+    vann:preferredNamespacePrefix "msf" ;
+    vann:preferredNamespaceUri "https://w3id.org/agrifoodloop/msf#" ;
+    rdfs:comment "Empfohlene owl:imports in Produktion: BFO 2020, RO, OBI, PROV-O, QUDT, SOSA/SSN, FoodOn, AGRO (Agronomy Ontology). Externe Terme hier als MIREOT-Stubs (offline-validierbar)."@de ;
+    rdfs:comment "v0.5.0: Deklarationen für das OWL-2-DL-Profil; Bestandsportionen (openingStock/closingStock); Zusammensetzungssemantik (containedInSubstance, compositionComplete, fractionBasis); Substanztoleranz je Knoten; Kernstoffe Wasser, Trockenmasse, Stickstoff; zehnter FLW-Verbleib."@de .
+
+########################################################################
+# MIREOT-Stubs — BFO-Wirbelsäule (vollständig verdrahtet: entity -> ...)
+########################################################################
+
+obo:BFO_0000001 a owl:Class ; rdfs:label "entity"@en ; rdfs:isDefinedBy <http://purl.obolibrary.org/obo/bfo.owl> .
+obo:BFO_0000002 a owl:Class ; rdfs:label "continuant"@en ; rdfs:subClassOf obo:BFO_0000001 .
+obo:BFO_0000003 a owl:Class ; rdfs:label "occurrent"@en ; rdfs:subClassOf obo:BFO_0000001 .
+obo:BFO_0000004 a owl:Class ; rdfs:label "independent continuant"@en ; rdfs:subClassOf obo:BFO_0000002 .
+obo:BFO_0000020 a owl:Class ; rdfs:label "specifically dependent continuant"@en ; rdfs:subClassOf obo:BFO_0000002 .
+obo:BFO_0000019 a owl:Class ; rdfs:label "quality"@en ; rdfs:subClassOf obo:BFO_0000020 .
+obo:BFO_0000017 a owl:Class ; rdfs:label "realizable entity"@en ; rdfs:subClassOf obo:BFO_0000020 .
+obo:BFO_0000023 a owl:Class ; rdfs:label "role"@en ; rdfs:subClassOf obo:BFO_0000017 .
+obo:BFO_0000040 a owl:Class ; rdfs:label "material entity"@en ; rdfs:subClassOf obo:BFO_0000004 .
+obo:BFO_0000015 a owl:Class ; rdfs:label "process"@en ; rdfs:subClassOf obo:BFO_0000003 .
+obo:OBI_0000011 a owl:Class ; rdfs:label "planned process"@en ; rdfs:subClassOf obo:BFO_0000015 ; rdfs:isDefinedBy <http://purl.obolibrary.org/obo/obi.owl> .
+
+prov:Entity   a owl:Class ; rdfs:label "prov:Entity"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+prov:Activity a owl:Class ; rdfs:label "prov:Activity"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+qudt:QuantityValue a owl:Class ; rdfs:label "qudt:QuantityValue"@en ; rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+qudt:QuantityKind  a owl:Class ; rdfs:label "qudt:QuantityKind"@en ; rdfs:isDefinedBy <http://qudt.org/schema/qudt/> .
+sosa:Observation a owl:Class ; rdfs:label "sosa:Observation"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+
+# Externe Objekt-Properties (Stubs)
+obo:RO_0000057 a owl:ObjectProperty ; rdfs:label "has participant"@en .
+obo:RO_0002233 a owl:ObjectProperty ; rdfs:label "has input"@en .
+obo:RO_0002234 a owl:ObjectProperty ; rdfs:label "has output"@en .
+obo:RO_0000052 a owl:ObjectProperty ; rdfs:label "inheres in"@en .
+obo:RO_0000053 a owl:ObjectProperty ; rdfs:label "bearer of"@en .
+obo:BFO_0000063 a owl:ObjectProperty ; rdfs:label "precedes"@en .
+obo:BFO_0000062 a owl:ObjectProperty ; rdfs:label "preceded by"@en .
+obo:BFO_0000117 a owl:ObjectProperty ; rdfs:label "has occurrent part"@en .
+obo:BFO_0000054 a owl:ObjectProperty ; rdfs:label "realized in"@en .
+prov:wasDerivedFrom  a owl:ObjectProperty ; rdfs:label "prov:wasDerivedFrom"@en .
+prov:wasGeneratedBy  a owl:ObjectProperty ; rdfs:label "prov:wasGeneratedBy"@en .
+prov:used            a owl:ObjectProperty ; rdfs:label "prov:used"@en .
+qudt:hasQuantityValue a owl:ObjectProperty ; rdfs:label "qudt:hasQuantityValue"@en .
+
+# v0.5.0 — Deklarationen der verwendeten externen Annotationsproperties und von skos:Concept
+dcterms:title a owl:AnnotationProperty .
+dcterms:description a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcterms:contributor a owl:AnnotationProperty .
+dcterms:source a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:created a owl:AnnotationProperty .
+dcterms:modified a owl:AnnotationProperty .
+vann:preferredNamespacePrefix a owl:AnnotationProperty .
+vann:preferredNamespaceUri a owl:AnnotationProperty .
+skos:prefLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+skos:Concept a owl:Class ; rdfs:isDefinedBy <http://www.w3.org/2004/02/skos/core> .
+
+# Annotationsproperty: verknüpft eine Quality-Klasse mit ihrer QUDT-QuantityKind
+msf:quantityKind a owl:AnnotationProperty ; rdfs:label "quantity kind"@en .
+
+########################################################################
+# PROZESSE (occurrents) — Trichotomie + Aggregat
+#   MaterialFlow  = Ortsänderung (Transfer)          -> Kante
+#   ProductionStep= Zustandsänderung (Transformation) -> Knoten
+#   Storage       = Verweilen (weder Ort noch Zustand)-> Knoten
+#   ProductionSystem = mereologisches Aggregat        -> Ganzes
+########################################################################
+
+msf:ProcessNode a owl:Class ;
+    rdfs:subClassOf msf:FlowEndpoint ;
+    rdfs:label "Prozessknoten"@de , "process node"@en ;
+    skos:definition "Prozess, der im Stoffstrom-Graphen einen Knoten bildet (Ein- und Ausgangsströme treffen zusammen). Oberklasse von ProductionStep und Storage; MaterialFlow (Kante) gehört NICHT dazu."@de .
+
+msf:ProductionStep a owl:Class ;
+    rdfs:subClassOf msf:ProcessNode ;
+    rdfs:label "Produktionsschritt"@de , "production step"@en ;
+    skos:definition "Prozess, der den Zustand/die Zusammensetzung/Identität der teilnehmenden Materie verändert (Transformation; inkl. Splitten/Mischen). Kleinste bilanzierte Transformationseinheit."@de ;
+    rdfs:comment "Definitorische Abgrenzung: Zustandsänderung (im Gegensatz zu MaterialFlow = Ortsänderung, Storage = keine Änderung). Alignment: OBI planned process, LCA unit process."@de ;
+    rdfs:comment "Modellannahme (v0.5.0): Ein Produktionsschritt ist ein innerhalb der Bezugsperiode abgeschlossenes Vorkommnis ohne Bestandsänderung. Material, das am Periodenende in einer Anlage verbleibt (unfertige Erzeugnisse, Anlageninhalt), wird als Storage mit Bestandsportionen modelliert."@de ;
+    rdfs:seeAlso obo:OBI_0000011 .
+
+msf:TransformationStep a owl:Class ; rdfs:subClassOf msf:ProductionStep ;
+    rdfs:label "Transformationsschritt"@de , "transformation step"@en ;
+    skos:definition "Produktionsschritt mit ausgeprägter stofflicher Umwandlung (GS1 EPCIS TransformationEvent)."@de .
+msf:MixingStep a owl:Class ; rdfs:subClassOf msf:TransformationStep ;
+    rdfs:label "Mischschritt"@de , "mixing step"@en .
+msf:SeparationStep a owl:Class ; rdfs:subClassOf msf:TransformationStep ;
+    rdfs:label "Trennschritt"@de , "separation step"@en .
+
+msf:Storage a owl:Class ;
+    rdfs:subClassOf msf:ProcessNode ;
+    rdfs:label "Lagerung"@de , "storage"@en ;
+    skos:definition "Prozess, in dem Materie verweilt, ohne dass sich Ort (im Bilanzsinn) oder Zustand ändern; die Bestandsänderung msf:stockChangeKg über die Bilanzperiode geht in die Massenbilanz ein (MFA-Stock als Prozess)."@de ;
+    rdfs:comment "Ersetzt die frühere Klasse msf:Stock (Portion + stockChangeKg). Der dritte Fall der Prozess-Trichotomie: weder Ort- noch Zustandsänderung."@de ;
+    rdfs:comment "v0.5.0: Anfangs- und Endbestand können als Portionen (msf:openingStock, msf:closingStock) angegeben werden; daraus folgen die Bestandsänderung je Stoff und über msf:derivedFrom die Herkunft des Restbestands. Ohne Bestandsportionen wird eine Bestandsänderung von null als unveränderter Bestand gelesen."@de .
+
+msf:ProductionSystem a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty obo:BFO_0000117 ; owl:someValuesFrom msf:ProcessNode ] ;
+    rdfs:label "Produktionssystem"@de , "production system"@en ;
+    skos:definition "Mereologisches Aggregat von Prozessknoten, Lagerungen und Stoffströmen (has occurrent part). Definiert die Systemgrenze (Import/Export = grenzüberschreitende Flüsse), ist Bilanzeinheit auf Gesamtebene und Bezugspunkt der Rand-Rollen. Analog LCA product system / MFA system."@de .
+
+# --- Stoffstrom (Kante) ---
+msf:MaterialFlow a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;
+    rdfs:label "Stoffstrom"@de , "material flow"@en ;
+    skos:definition "Prozess der Ortsänderung: der (reifizierte) Transfer einer Materialportion zwischen zwei Prozessknoten oder über die Systemgrenze. Identität/Zustand des Transportguts bleiben; es ändert sich der Ort. Trägt Durchsatz (Masse) und Substanzgehalte, ist klassifizierbar (Haupt-/Reststoffstrom, Natur, Topologie)."@de ;
+    rdfs:comment "Definitorische Abgrenzung: Ortsänderung (vs. ProductionStep = Zustandsänderung). In reinem RDF ist die attribuierte Kante als Knoten reifiziert."@de .
+
+msf:MainFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Hauptstrom"@de , "main flow"@en ;
+    skos:definition "Stoffstrom, der das intendierte Hauptprodukt/primär weiterverarbeitete Material führt."@de .
+msf:ResidualFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Reststoffstrom"@de , "residual flow"@en ;
+    skos:definition "Stoffstrom, der nicht das Hauptprodukt führt: Koppel-/Nebenprodukt, Abfall, Verlust, Emission."@de .
+msf:CoProductFlow a owl:Class ; rdfs:subClassOf msf:ResidualFlow ;
+    rdfs:label "Koppelproduktstrom"@de , "co-product flow"@en .
+msf:ByProductFlow a owl:Class ; rdfs:subClassOf msf:ResidualFlow ;
+    rdfs:label "Nebenproduktstrom"@de , "by-product flow"@en .
+msf:WasteFlow a owl:Class ; rdfs:subClassOf msf:ResidualFlow ;
+    rdfs:label "Abfallstrom"@de , "waste flow"@en .
+msf:LossFlow a owl:Class ; rdfs:subClassOf msf:ResidualFlow ;
+    rdfs:label "Verluststrom"@de , "loss flow"@en .
+msf:EmissionFlow a owl:Class ; rdfs:subClassOf msf:ResidualFlow , msf:ElementaryFlow ;
+    rdfs:label "Emissionsstrom"@de , "emission flow"@en ;
+    skos:definition "Reststoffstrom in die Umwelt (Ökosphäre); zugleich elementary flow (LCA)."@de .
+
+msf:ProductFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Produktstrom"@de , "product flow"@en ;
+    skos:definition "Technosphären-Fluss zwischen kontrollierten Prozessen (ISO 14044)."@de .
+msf:ElementaryFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Elementarstrom"@de , "elementary flow"@en ;
+    skos:definition "Fluss unmittelbar aus/in die Umwelt (ISO 14044 elementary flow)."@de .
+
+msf:ImportFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Importstrom"@de , "import flow"@en ;
+    skos:definition "Grenzüberschreitender Eingangsstrom (Rohstoff, Zukauf)."@de ;
+    rdfs:comment "Topologie relativ zu dem ProductionSystem, das den Strom unmittelbar als Teil hat (v0.5.0, geprüft durch msf:TopologyShape). Relativ zu anderen Systemen leiten die Shapes die Topologie aus der Systemzugehörigkeit der Endpunkte ab."@de .
+msf:ExportFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Exportstrom"@de , "export flow"@en ;
+    skos:definition "Grenzüberschreitender Ausgangsstrom (Produkt, Reststoff, Emission)."@de ;
+    rdfs:comment "Topologie relativ zu dem ProductionSystem, das den Strom unmittelbar als Teil hat (v0.5.0, geprüft durch msf:TopologyShape). Relativ zu anderen Systemen leiten die Shapes die Topologie aus der Systemzugehörigkeit der Endpunkte ab."@de .
+msf:InternalFlow a owl:Class ; rdfs:subClassOf msf:MaterialFlow ;
+    rdfs:label "Internstrom"@de , "internal flow"@en ;
+    skos:definition "Stoffstrom zwischen zwei Prozessknoten innerhalb der Systemgrenze."@de ;
+    rdfs:comment "Topologie relativ zu dem ProductionSystem, das den Strom unmittelbar als Teil hat (v0.5.0, geprüft durch msf:TopologyShape). Relativ zu anderen Systemen leiten die Shapes die Topologie aus der Systemzugehörigkeit der Endpunkte ab."@de .
+
+########################################################################
+# MATERIE (continuants) — kuratierte Portion + Individuierung
+########################################################################
+
+msf:PortionOfMatter a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 , prov:Entity ;
+    rdfs:label "Materialportion"@de , "portion of matter"@en ;
+    skos:definition "Kuratierte Teilmenge der material entities: die verfolgte, fließende/umgewandelte Materie (Flussteilnehmer). Anker für hasMass/hasQuality/hasSubstanceContent/bearsRole/derivedFrom/hasMaterialType und für die Bilanz-/Rückverfolgungs-SHACL. Grenzt Anlagen/Geräte/Personen (ebenfalls material entities) bewusst aus."@de ;
+    rdfs:comment "Beschrieben über vier orthogonale Achsen: Art (hasMaterialType), Individuierung (Batch/BulkPortion), Rolle (bearsRole), Qualitäten (hasQuality)."@de .
+
+msf:Batch a owl:Class ;
+    rdfs:subClassOf msf:PortionOfMatter ;
+    rdfs:label "Charge"@de , "batch"@en ;
+    skos:definition "Als identifizierbares Los individuierte Portion (lotIdentifier); Rückverfolgungseinheit. Nahe an BFO object/object aggregate (diskret, abzählbar)."@de ;
+    rdfs:comment "Identitätsregel (v0.5.0): Erhält eine BulkPortion nachträglich eine Chargenkennung, entsteht eine neue Batch, die msf:derivedFrom der BulkPortion ist; dieselbe Individue wird wegen der Disjunktheit nicht umklassifiziert."@de .
+
+msf:BulkPortion a owl:Class ;
+    rdfs:subClassOf msf:PortionOfMatter ;
+    rdfs:label "Schüttgut-/Fluidportion"@de , "bulk portion"@en ;
+    skos:definition "Kontinuierlich zulaufende, fiat-begrenzte Menge eines Stoffes (Fluid, Gas, Schüttgut) ohne Loscharakter; z. B. Prozesswasser, Dampf. Nahe an der 'amount of substance'-Lesart mit fiat-Grenzen."@de ;
+    rdfs:comment "Schwesterklasse zu Batch auf der Individuierungs-Achse; disjunkt, aber nicht erschöpfend (wo die Unterscheidung irrelevant ist, genügt PortionOfMatter)."@de .
+
+########################################################################
+# STOFFE, GEHALTE, TRANSFERKOEFFIZIENTEN, VERBLEIB
+########################################################################
+
+msf:Substance a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Stoff"@de , "substance"@en ;
+    skos:definition "Referenzkonzept für einen verfolgten Analyten (Wasser, Trockenmasse, Protein …); kontrollierte Liste, optional gemappt auf ChEBI/FoodOn/AGROVOC."@de .
+
+msf:SubstanceContent a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000020 ;
+    rdfs:label "Substanzgehalt"@de , "substance content"@en ;
+    skos:definition "Masse eines Stoffes innerhalb einer Portion/eines Stroms; Basis von Substanzbilanz und Transferkoeffizienten."@de .
+
+msf:TransferCoefficient a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000020 ;
+    rdfs:label "Transferkoeffizient"@de , "transfer coefficient"@en ;
+    skos:definition "Anteil (0..1) der an einem Schritt eingehenden Masse eines Stoffes, der über einen bestimmten Ausgangsstrom austritt (MFA)."@de .
+
+msf:FLWDestination a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "FLW-Verbleib"@de , "FLW destination"@en ;
+    skos:definition "Verbleibkategorie eines Reststoffstroms (Food Loss & Waste Standard)."@de .
+
+########################################################################
+# QUALITÄTEN — extensiv (bilanzierbar) vs. intensiv (nicht summierbar)
+########################################################################
+
+msf:ExtensiveQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:label "extensive Qualität"@de , "extensive quality"@en ;
+    skos:definition "Mengenartige, additive Qualität; darf über Ströme summiert/bilanziert werden (Masse, Volumen, Energie)."@de .
+msf:IntensiveQuality a owl:Class ; rdfs:subClassOf obo:BFO_0000019 ;
+    rdfs:label "intensive Qualität"@de , "intensive quality"@en ;
+    skos:definition "Zustandsartige Qualität; NICHT über Ströme summierbar (Temperatur, Dichte, Konzentration, pH, Aggregatzustand)."@de .
+
+msf:Mass a owl:Class ; rdfs:subClassOf msf:ExtensiveQuality ;
+    msf:quantityKind quantitykind:Mass ;
+    rdfs:label "Masse"@de , "mass"@en ;
+    skos:definition "Massequalität; kanonischer numerischer Kurzwert msf:massKg (kg). Rigoros über QUDT."@de .
+msf:Volume a owl:Class ; rdfs:subClassOf msf:ExtensiveQuality ; msf:quantityKind quantitykind:Volume ;
+    rdfs:label "Volumen"@de , "volume"@en .
+msf:EnergyContent a owl:Class ; rdfs:subClassOf msf:ExtensiveQuality ; msf:quantityKind quantitykind:Energy ;
+    rdfs:label "Energiegehalt"@de , "energy content"@en .
+
+msf:Temperature a owl:Class ; rdfs:subClassOf msf:IntensiveQuality ; msf:quantityKind quantitykind:Temperature ;
+    rdfs:label "Temperatur"@de , "temperature"@en .
+msf:Density a owl:Class ; rdfs:subClassOf msf:IntensiveQuality ; msf:quantityKind quantitykind:Density ;
+    rdfs:label "Dichte"@de , "density"@en .
+msf:MoistureContent a owl:Class ; rdfs:subClassOf msf:IntensiveQuality ;
+    rdfs:label "Feuchtegehalt"@de , "moisture content"@en .
+msf:pH a owl:Class ; rdfs:subClassOf msf:IntensiveQuality ; msf:quantityKind quantitykind:PH ;
+    rdfs:label "pH-Wert"@de , "pH"@en .
+
+msf:StateOfMatter a owl:Class ; rdfs:subClassOf msf:IntensiveQuality ;
+    rdfs:label "Aggregatzustand"@de , "state of matter"@en ;
+    skos:definition "Intensive (veränderliche) Qualität des Aggregatzustands; Determinablen als Subklassen. Beispiel: flüssiges Wasser wird beim Verdampfen zu einer gasförmigen Portion — gleiche Substanz, geänderte Zustands-Qualität."@de .
+msf:SolidState   a owl:Class ; rdfs:subClassOf msf:StateOfMatter ; rdfs:label "fest"@de , "solid state"@en .
+msf:LiquidState  a owl:Class ; rdfs:subClassOf msf:StateOfMatter ; rdfs:label "flüssig"@de , "liquid state"@en .
+msf:GaseousState a owl:Class ; rdfs:subClassOf msf:StateOfMatter ; rdfs:label "gasförmig"@de , "gaseous state"@en .
+
+########################################################################
+# ROLLEN — MaterialRole: Eingangsseite (Feedstock) + Ausgangsseite (Product)
+########################################################################
+
+msf:MaterialRole a owl:Class ; rdfs:subClassOf obo:BFO_0000023 ;
+    rdfs:label "Materialrolle"@de , "material role"@en ;
+    skos:definition "Kontextrelative Funktion, die eine Portion in einem Prozess/System spielt. Inhäriert in der Portion (bearsRole), realisiert im Prozess/System (roleRealizedIn). KEINE Portion-Subklasse."@de .
+
+msf:FeedstockRole a owl:Class ; rdfs:subClassOf msf:MaterialRole ;
+    rdfs:label "Einsatzstoffrolle"@de , "feedstock role"@en ;
+    skos:definition "Eingangsseite: Rolle einer Portion als Einsatzstoff eines Schritts/Systems."@de .
+msf:PrimaryFeedstockRole a owl:Class ; rdfs:subClassOf msf:FeedstockRole ;
+    rdfs:label "Hauptrohstoffrolle"@de , "primary feedstock role"@en ;
+    skos:definition "Hauptrohstoff/primäres Einsatzmaterial. Korrespondiert eingangsseitig mit MainFlow."@de .
+msf:AuxiliaryFeedstockRole a owl:Class ; rdfs:subClassOf msf:FeedstockRole ;
+    rdfs:label "Hilfsstoffrolle"@de , "auxiliary feedstock role"@en ;
+    skos:definition "Hilfs-/Zusatzstoff (z. B. Wasser, Enzyme, Prozesshilfsstoffe)."@de .
+
+msf:ProductRole a owl:Class ; rdfs:subClassOf msf:MaterialRole ;
+    rdfs:label "Produktrolle"@de , "product role"@en ;
+    skos:definition "Ausgangsseite: Rolle einer Portion als Ausgabe eines Schritts/Systems."@de .
+msf:MainProductRole a owl:Class ; rdfs:subClassOf msf:ProductRole ;
+    rdfs:label "Hauptproduktrolle"@de , "main product role"@en ;
+    skos:definition "Intendiertes Hauptprodukt. Korrespondiert mit MainFlow."@de .
+msf:ByProductRole a owl:Class ; rdfs:subClassOf msf:ProductRole ;
+    rdfs:label "Nebenproduktrolle"@de , "by-product role"@en ;
+    skos:definition "Verwertbares Neben-/Koppelprodukt. Korrespondiert mit Co-/ByProductFlow."@de .
+msf:ResidualRole a owl:Class ; rdfs:subClassOf msf:ProductRole ;
+    rdfs:label "Reststoffrolle"@de , "residual role"@en ;
+    skos:definition "Reststoff/Verlust/Emission ohne Produktfunktion. Korrespondiert mit Waste/Loss/EmissionFlow."@de .
+
+########################################################################
+# DISJUNKTHEITEN
+########################################################################
+
+[] a owl:AllDisjointClasses ; owl:members ( msf:FlowEndpoint msf:MaterialFlow msf:ProductionSystem ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:ProcessNode msf:BoundaryNode ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:MaterialSource msf:MaterialSink ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:Equipment msf:PortionOfMatter ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:ProductionStep msf:Storage ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:MainFlow msf:ResidualFlow ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:ProductFlow msf:ElementaryFlow ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:ImportFlow msf:ExportFlow msf:InternalFlow ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:CoProductFlow msf:ByProductFlow msf:WasteFlow msf:LossFlow ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:Batch msf:BulkPortion ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:ExtensiveQuality msf:IntensiveQuality ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:SolidState msf:LiquidState msf:GaseousState ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:FeedstockRole msf:ProductRole ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:MainProductRole msf:ByProductRole msf:ResidualRole ) .
+[] a owl:AllDisjointClasses ; owl:members ( msf:PortionOfMatter msf:Substance msf:SubstanceContent msf:TransferCoefficient ) .
+
+########################################################################
+# OBJEKT-PROPERTIES
+########################################################################
+
+# Prozessknoten <-> Portion (RO + PROV)
+msf:stepConsumes a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0002233 , prov:used ;
+    rdfs:domain msf:ProductionStep ; rdfs:range msf:PortionOfMatter ;
+    owl:inverseOf msf:consumedByStep ; rdfs:label "verbraucht"@de , "consumes"@en .
+msf:consumedByStep a owl:ObjectProperty ;
+    rdfs:domain msf:PortionOfMatter ; rdfs:range msf:ProductionStep ; rdfs:label "verbraucht von"@de .
+msf:stepProduces a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0002234 ;
+    rdfs:domain msf:ProductionStep ; rdfs:range msf:PortionOfMatter ;
+    owl:inverseOf msf:producedByStep ; rdfs:label "erzeugt"@de , "produces"@en .
+msf:producedByStep a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasGeneratedBy ;
+    rdfs:domain msf:PortionOfMatter ; rdfs:range msf:ProductionStep ; rdfs:label "erzeugt von"@de .
+
+msf:storesPortion a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000057 ;
+    rdfs:domain msf:Storage ; rdfs:range msf:PortionOfMatter ;
+    rdfs:label "lagert Portion"@de , "stores portion"@en ;
+    skos:definition "Die gelagerte Portion nimmt an der Lagerung teil (has participant)."@de .
+
+msf:derivedFrom a owl:ObjectProperty ; rdfs:subPropertyOf prov:wasDerivedFrom ;
+    a owl:IrreflexiveProperty ;
+    rdfs:domain msf:PortionOfMatter ; rdfs:range msf:PortionOfMatter ;
+    rdfs:label "abgeleitet aus"@de , "derived from"@en .
+
+# Stoffstrom-Verknüpfungen (Kante <-> Knoten/Portion)
+msf:transfersPortion a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf obo:RO_0000057 ;
+    rdfs:domain msf:MaterialFlow ; rdfs:range msf:PortionOfMatter ;
+    rdfs:label "transferiert Portion"@de , "transfers portion"@en .
+msf:originatesFrom a owl:ObjectProperty ;
+    rdfs:domain msf:MaterialFlow ; rdfs:range msf:FlowEndpoint ;
+    owl:inverseOf msf:hasOutputFlow ; rdfs:label "entspringt aus"@de , "originates from"@en ;
+    skos:definition "Quellknoten (Schritt oder Lagerung); bei Import leer."@de .
+msf:entersInto a owl:ObjectProperty ;
+    rdfs:domain msf:MaterialFlow ; rdfs:range msf:FlowEndpoint ;
+    owl:inverseOf msf:hasInputFlow ; rdfs:label "mündet in"@de , "enters into"@en ;
+    skos:definition "Zielknoten (Schritt oder Lagerung); bei Export leer."@de .
+msf:hasOutputFlow a owl:ObjectProperty ;
+    rdfs:domain msf:FlowEndpoint ; rdfs:range msf:MaterialFlow ; rdfs:label "hat Ausgangsstrom"@de .
+msf:hasInputFlow a owl:ObjectProperty ;
+    rdfs:domain msf:FlowEndpoint ; rdfs:range msf:MaterialFlow ; rdfs:label "hat Eingangsstrom"@de .
+
+# Substanz-/Mengenebene
+msf:hasSubstanceContent a owl:ObjectProperty ;
+    rdfs:range msf:SubstanceContent ;
+    rdfs:label "hat Substanzgehalt"@de , "has substance content"@en ;
+    rdfs:comment "Bewusst NICHT Unterproperty von bearer of, da auch auf MaterialFlow (occurrent) angewandt; Träger ist stets die Portion."@de .
+msf:ofSubstance a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:range msf:Substance ; rdfs:label "betrifft Stoff"@de , "of substance"@en .
+
+# Qualitäten
+msf:hasQuality a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:range obo:BFO_0000019 ;
+    rdfs:label "hat Qualität"@de , "has quality"@en ;
+    skos:definition "Allgemeine Qualitäts-Zuschreibung (bearer of); Spezialisierung msf:hasMass."@de .
+msf:hasMass a owl:ObjectProperty ; rdfs:subPropertyOf msf:hasQuality ;
+    rdfs:range msf:Mass ; rdfs:label "hat Masse"@de , "has mass"@en .
+
+msf:hasTransferCoefficient a owl:ObjectProperty ;
+    rdfs:domain msf:ProductionStep ; rdfs:range msf:TransferCoefficient ; rdfs:label "hat Transferkoeffizient"@de .
+msf:tcTargetFlow a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain msf:TransferCoefficient ; rdfs:range msf:MaterialFlow ; rdfs:label "TC-Zielstrom"@de .
+
+msf:hasDestination a owl:ObjectProperty ;
+    rdfs:domain msf:ResidualFlow ; rdfs:range msf:FLWDestination ; rdfs:label "hat Verbleib"@de .
+msf:basedOnObservation a owl:ObjectProperty ;
+    rdfs:domain msf:SubstanceContent ; rdfs:range sosa:Observation ; rdfs:label "beruht auf Beobachtung"@de .
+msf:alignedChemicalEntity a owl:ObjectProperty ;
+    rdfs:domain msf:Substance ; rdfs:label "chemisches Referenzobjekt"@de .
+
+# Materielle Art (Rohstoff/Produkt-Typ) — Verweis auf FoodOn/AGRO/ChEBI
+msf:hasMaterialType a owl:ObjectProperty ;
+    rdfs:domain msf:PortionOfMatter ;
+    rdfs:label "hat Materialart"@de , "has material type"@en ;
+    skos:definition "Intrinsische Art der Portion (was sie ist), referenziert auf einen externen Katalog materieller Güter (FoodOn/AGRO/ChEBI). Kontextfrei — im Gegensatz zur kontextrelativen MaterialRole (wofür sie dient)."@de .
+
+# Rollen
+msf:bearsRole a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000053 ;
+    rdfs:domain msf:PortionOfMatter ; rdfs:range msf:MaterialRole ;
+    owl:inverseOf msf:roleOfPortion ; rdfs:label "trägt Rolle"@de , "bears role"@en .
+msf:roleOfPortion a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000052 ;
+    rdfs:domain msf:MaterialRole ; rdfs:range msf:PortionOfMatter ; rdfs:label "Rolle von Portion"@de .
+msf:roleRealizedIn a owl:ObjectProperty ; rdfs:subPropertyOf obo:BFO_0000054 ;
+    rdfs:domain msf:MaterialRole ; rdfs:range obo:BFO_0000015 ;
+    rdfs:label "Rolle realisiert in"@de , "role realized in"@en ;
+    skos:definition "Prozess/System, in dem die Rolle realisiert wird. Rand-Rolle: ProductionSystem; lokale Rolle: ProductionStep."@de .
+
+########################################################################
+# DATEN-PROPERTIES
+########################################################################
+
+msf:massKg a owl:DatatypeProperty ; rdfs:range xsd:decimal ;
+    rdfs:label "Masse (kg)"@de ;
+    skos:definition "Kanonischer Massewert in kg (extensiv) für Portionen, Ströme, Substanzgehalte; Basis der SHACL-Bilanz."@de .
+msf:massFraction a owl:DatatypeProperty ; rdfs:domain msf:SubstanceContent ; rdfs:range xsd:decimal ;
+    rdfs:label "Massenanteil"@de .
+msf:coefficientValue a owl:DatatypeProperty ; rdfs:domain msf:TransferCoefficient ; rdfs:range xsd:decimal ;
+    rdfs:label "Koeffizientenwert"@de .
+msf:stockChangeKg a owl:DatatypeProperty ; rdfs:domain msf:Storage ; rdfs:range xsd:decimal ;
+    rdfs:label "Bestandsänderung (kg)"@de ;
+    skos:definition "Δ = Endbestand − Anfangsbestand über die Bilanzperiode an einer Lagerung; positiv = Aufbau (Senke)."@de .
+msf:balanceToleranceKg a owl:DatatypeProperty ; rdfs:domain msf:ProcessNode ; rdfs:range xsd:decimal ;
+    rdfs:label "Bilanztoleranz (kg)"@de ; skos:definition "Zulässige Abweichung der Bilanz (Default 0.001 kg)."@de .
+msf:lotIdentifier a owl:DatatypeProperty ; rdfs:domain msf:Batch ; rdfs:range xsd:string ;
+    rdfs:label "Chargenkennung"@de .
+
+########################################################################
+# FLW-Verbleib — kontrollierte Individuen
+########################################################################
+
+msf:AnimalFeed         a msf:FLWDestination ; skos:prefLabel "Futtermittel"@de , "Animal feed"@en .
+msf:Composting         a msf:FLWDestination ; skos:prefLabel "Kompostierung"@de , "Composting"@en .
+msf:AnaerobicDigestion a msf:FLWDestination ; skos:prefLabel "Vergärung/Biogas"@de , "Anaerobic digestion"@en .
+msf:EnergyRecovery     a msf:FLWDestination ; skos:prefLabel "Energetische Verwertung"@de , "Energy recovery"@en ; rdfs:comment "Entspricht der FLW-Kategorie controlled combustion."@en .
+msf:BioMaterialProcessing a msf:FLWDestination ; skos:prefLabel "Stoffliche Verwertung"@de , "Bio-based processing"@en .
+msf:LandApplication    a msf:FLWDestination ; skos:prefLabel "Bodenausbringung"@de , "Land application"@en .
+msf:Sewer              a msf:FLWDestination ; skos:prefLabel "Abwasser"@de , "Sewer"@en .
+msf:Landfill           a msf:FLWDestination ; skos:prefLabel "Deponie"@de , "Landfill"@en .
+msf:NotHarvested       a msf:FLWDestination ; skos:prefLabel "Nicht geerntet"@de , "Not harvested"@en .
+msf:RefuseDiscardsLitter a msf:FLWDestination ; skos:prefLabel "Unkontrollierte Entsorgung"@de , "Refuse/discards/litter"@en .
+
+########################################################################
+# v0.4 — MIREOT-Stubs: SOSA/SSN
+########################################################################
+sosa:System             a owl:Class ; rdfs:label "sosa:System"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/ssn/systems/> .
+sosa:Sensor             a owl:Class ; rdfs:subClassOf sosa:System ; rdfs:label "sosa:Sensor"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:ObservableProperty a owl:Class ; rdfs:label "sosa:ObservableProperty"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:FeatureOfInterest  a owl:Class ; rdfs:label "sosa:FeatureOfInterest"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:Result             a owl:Class ; rdfs:label "sosa:Result"@en ; rdfs:isDefinedBy <http://www.w3.org/ns/sosa/> .
+sosa:isHostedBy      a owl:ObjectProperty ; rdfs:label "sosa:isHostedBy"@en .
+sosa:hosts           a owl:ObjectProperty ; rdfs:label "sosa:hosts"@en ; owl:inverseOf sosa:isHostedBy .
+sosa:madeBySensor    a owl:ObjectProperty ; rdfs:label "sosa:madeBySensor"@en .
+sosa:observedProperty a owl:ObjectProperty ; rdfs:label "sosa:observedProperty"@en .
+sosa:hasFeatureOfInterest a owl:ObjectProperty ; rdfs:label "sosa:hasFeatureOfInterest"@en .
+sosa:observes        a owl:ObjectProperty ; rdfs:label "sosa:observes"@en .
+sosa:hasResult       a owl:ObjectProperty ; rdfs:label "sosa:hasResult"@en .
+sosa:resultTime      a owl:DatatypeProperty ; rdfs:label "sosa:resultTime"@en .
+
+########################################################################
+# v0.4 — Fluss-Endpunkte: Prozessknoten + Rand-Knoten (Quelle/Senke)
+########################################################################
+
+msf:FlowEndpoint a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000015 ;
+    rdfs:label "Fluss-Endpunkt"@de , "flow endpoint"@en ;
+    skos:definition "Prozess, an den ein Stoffstrom als Quelle oder Ziel andocken kann. Oberklasse von ProcessNode (bilanziert, innerhalb der Systemgrenze) und BoundaryNode (Quelle/Senke am Rand). originatesFrom/entersInto zeigen auf FlowEndpoint."@de .
+
+msf:BoundaryNode a owl:Class ;
+    rdfs:subClassOf msf:FlowEndpoint ;
+    rdfs:label "Rand-Knoten"@de , "boundary node"@en ;
+    skos:definition "Externer Fluss-Endpunkt am Systemrand (Lieferant/Abnehmer/Umwelt). Bewusst KEIN ProcessNode — wird daher von der Massenbilanz nicht geprüft (eine Quelle hat keinen Eingang)."@de .
+msf:MaterialSource a owl:Class ; rdfs:subClassOf msf:BoundaryNode ;
+    rdfs:label "Materialquelle"@de , "material source"@en ;
+    skos:definition "Externer Ursprung eintretender Materie (z. B. Prozesswasser-, CO2-Bereitstellung). Ausgangspunkt von Importströmen."@de .
+msf:MaterialSink a owl:Class ; rdfs:subClassOf msf:BoundaryNode ;
+    rdfs:label "Materialsenke"@de , "material sink"@en ;
+    skos:definition "Externe Bestimmung austretender Materie (Produktabnahme, Entsorgung, Umwelt). Ziel von Exportströmen."@de .
+
+msf:ReactiveStep a owl:Class ;
+    rdfs:subClassOf msf:TransformationStep ;
+    rdfs:label "Reaktiver Schritt"@de , "reactive step"@en ;
+    skos:definition "Transformationsschritt mit chemischer/biologischer Umsetzung (z. B. Photosynthese, Fermentation): einzelne Stoffe werden gebildet oder verbraucht. Die MASSE bleibt erhalten (Massenbilanz gilt), die Erhaltung einzelner Substanzen jedoch NICHT — die Substanzbilanz wird für reaktive Schritte übersprungen (nur Element-/Massenbilanz sinnvoll)."@de .
+
+########################################################################
+# v0.4 — Equipment (Maschinen/Apparate) und Leistung
+########################################################################
+
+msf:Equipment a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000040 ;
+    rdfs:label "Betriebsmittel"@de , "equipment"@en ;
+    skos:definition "Maschine/Apparat/Anlage, die an einem Schritt teilnimmt, ohne verbraucht zu werden (z. B. Photobioreaktor, Zentrifuge, Bandpresse). Trägt Nenn-Qualitäten (z. B. Leistung) und kann Sensoren beherbergen. Disjunkt zu PortionOfMatter."@de ;
+    rdfs:comment "Alignment: IOF material artifact. Gegenklasse zur verfolgten, fließenden Materie."@de .
+
+msf:Power a owl:Class ;
+    rdfs:subClassOf obo:BFO_0000019 ;
+    msf:quantityKind quantitykind:Power ;
+    rdfs:label "Leistung"@de , "power"@en ;
+    skos:definition "Nenn-/Betriebsleistung eines Betriebsmittels (QUDT quantitykind:Power). Weder extensive noch intensive Strom-Qualität, sondern Equipment-Eigenschaft."@de .
+
+########################################################################
+# v0.4 — Neue Properties
+########################################################################
+
+msf:usesEquipment a owl:ObjectProperty ; rdfs:subPropertyOf obo:RO_0000057 ;
+    rdfs:domain msf:ProductionStep ; rdfs:range msf:Equipment ;
+    rdfs:label "nutzt Betriebsmittel"@de , "uses equipment"@en ;
+    skos:definition "Der Schritt setzt das Betriebsmittel ein (has participant; das Equipment wird nicht verbraucht)."@de .
+
+msf:hasThroughput a owl:ObjectProperty ;
+    rdfs:domain msf:MaterialFlow ; rdfs:range qudt:QuantityValue ;
+    rdfs:label "hat Durchsatz"@de , "has throughput"@en ;
+    skos:definition "Anzeige-/Bemessungsrate des Stoffstroms mit expliziter Einheit (z. B. 30 m³/Tag, 12 kg/h). Für die Bilanz maßgeblich ist msf:massKg (Masse je Bezugsperiode); Volumenraten werden über Density in Masse umgerechnet."@de .
+
+msf:referencePeriod a owl:DatatypeProperty ;
+    rdfs:domain msf:ProductionSystem ; rdfs:range xsd:string ;
+    rdfs:label "Bezugsperiode"@de , "reference period"@en ;
+    skos:definition "Bilanz-Bezugsperiode des Systems (ISO-8601-Dauer als String, z. B. P1D = pro Tag; xsd:duration ist nicht Teil der OWL-2-DL-Datentypkarte). msf:massKg-Werte sind als Masse je Bezugsperiode zu lesen; Raten (hasThroughput) sind damit konsistent."@de .
+
+msf:ratedPowerKW a owl:DatatypeProperty ;
+    rdfs:domain msf:Equipment ; rdfs:range xsd:decimal ;
+    rdfs:label "Nennleistung (kW)"@de , "rated power (kW)"@en ;
+    skos:definition "Bequemer numerischer Nennleistungswert in kW; rigoros zusätzlich als msf:Power-Qualität (QUDT)."@de .
+
+########################################################################
+# v0.4 — Beobachtbare Größen (Palette für Sensoren)
+########################################################################
+
+msf:op_throughput  a sosa:ObservableProperty ; skos:prefLabel "Durchsatz"@de ; msf:quantityKind quantitykind:VolumeFlowRate .
+msf:op_temperature a sosa:ObservableProperty ; skos:prefLabel "Temperatur"@de ; msf:quantityKind quantitykind:Temperature .
+msf:op_power       a sosa:ObservableProperty ; skos:prefLabel "Leistungsaufnahme"@de ; msf:quantityKind quantitykind:Power .
+msf:op_pH          a sosa:ObservableProperty ; skos:prefLabel "pH-Wert"@de ; msf:quantityKind quantitykind:PH .
+msf:op_massConcentration a sosa:ObservableProperty ; skos:prefLabel "Massenkonzentration"@de ; msf:quantityKind quantitykind:MassConcentration .
+
+########################################################################
+# v0.4.1 — Anbindung an die OGC Connected Systems API
+#   Der Sensor im Prozessgraphen ist nur ein leichter Verweis auf ein
+#   System/Datastream in der CS-API; dynamische Werte (Observations)
+#   werden live über die Referenz aufgelöst, nicht als Tripel materialisiert.
+########################################################################
+
+msf:Datastream a owl:Class ;
+    rdfs:subClassOf skos:Concept ;
+    rdfs:label "Datastream"@de , "datastream"@en ;
+    skos:definition "Verweis auf einen Connected-Systems-Datastream: eine Zeitreihe von Observations zu genau einer ObservableProperty an einem System (Sensor). Trägt keine Messwerte im Graphen, sondern die CS-API-Referenz."@de ;
+    rdfs:comment "OGC API - Connected Systems, Part 2 (Dynamic Data): Datastream. Fachlich SOSA-nah (bündelt Observations einer ObservableProperty)."@de .
+
+msf:hasDatastream a owl:ObjectProperty ;
+    rdfs:domain sosa:Sensor ; rdfs:range msf:Datastream ;
+    rdfs:label "hat Datastream"@de , "has datastream"@en ;
+    skos:definition "Ordnet einem Sensor einen (von ggf. mehreren) Datastream(s) zu — nützlich, wenn ein physischer Sensor mehrere beobachtbare Größen führt."@de .
+
+msf:datastreamProperty a owl:ObjectProperty ;
+    rdfs:domain msf:Datastream ; rdfs:range sosa:ObservableProperty ;
+    rdfs:label "Datastream-Größe"@de , "datastream property"@en ;
+    skos:definition "Die vom Datastream geführte beobachtbare Größe (genau eine)."@de .
+
+msf:datastreamFeatureOfInterest a owl:ObjectProperty ;
+    rdfs:domain msf:Datastream ;
+    rdfs:label "Datastream-FeatureOfInterest"@de ;
+    skos:definition "Prozess-seitiges Bezugsobjekt des Datastreams (Fluss/Portion/Schritt/Equipment); wird über csFeatureRef mit der CS-SamplingFeature abgeglichen."@de .
+
+# --- Externe Referenzen (Datatype-Properties, xsd:anyURI) ---
+msf:csEndpoint a owl:DatatypeProperty ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "CS-API-Endpunkt"@de , "CS API endpoint"@en ;
+    skos:definition "Basis-URL der OGC-Connected-Systems-API-Instanz, unter der die referenzierten Ressourcen aufgelöst werden."@de .
+
+msf:csSystemRef a owl:DatatypeProperty ;
+    rdfs:domain sosa:Sensor ; rdfs:range xsd:anyURI ;
+    rdfs:label "CS-System-Referenz"@de , "CS system reference"@en ;
+    skos:definition "Kanonische URI/ID des Systems (sosa:System) in der Connected Systems API, das diesen Sensor bereitstellt. Der Sensor-Knoten bleibt dadurch ein leichter Verweis; Metadaten/Deployments liegen in der CS-API."@de .
+
+msf:csDatastreamRef a owl:DatatypeProperty ;
+    rdfs:domain msf:Datastream ; rdfs:range xsd:anyURI ;
+    rdfs:label "CS-Datastream-Referenz"@de , "CS datastream reference"@en ;
+    skos:definition "Kanonische URI/ID des Datastreams in der Connected Systems API (Part 2), unter der die Observations abgerufen werden."@de .
+
+msf:csFeatureRef a owl:DatatypeProperty ;
+    rdfs:range xsd:anyURI ;
+    rdfs:label "CS-FeatureOfInterest-Referenz"@de , "CS feature reference"@en ;
+    skos:definition "Gemeinsame URI der SamplingFeature/FeatureOfInterest in der CS-API; ermöglicht den Abgleich des prozess-seitigen Bezugsobjekts (Fluss/Schritt) mit der CS-Seite ohne harte Kopplung."@de .
+
+########################################################################
+# v0.5.0 — Bestände, Zusammensetzung, Toleranzen, Kernstoffe
+########################################################################
+
+msf:openingStock a owl:ObjectProperty ; rdfs:subPropertyOf msf:storesPortion ;
+    rdfs:domain msf:Storage ; rdfs:range msf:PortionOfMatter ;
+    rdfs:label "Anfangsbestand"@de , "opening stock"@en ;
+    skos:definition "Portion, die zu Beginn der Bezugsperiode in der Lagerung liegt."@de .
+msf:closingStock a owl:ObjectProperty ; rdfs:subPropertyOf msf:storesPortion ;
+    rdfs:domain msf:Storage ; rdfs:range msf:PortionOfMatter ;
+    rdfs:label "Endbestand"@de , "closing stock"@en ;
+    skos:definition "Portion, die am Ende der Bezugsperiode in der Lagerung verbleibt; ihre Herkunft folgt aus msf:derivedFrom."@de .
+
+msf:containedInSubstance a owl:ObjectProperty ;
+    rdfs:domain msf:Substance ; rdfs:range msf:Substance ;
+    rdfs:label "enthalten in Stoff"@de , "contained in substance"@en ;
+    skos:definition "Der Analyt ist Teil der Masse eines anderen Stoffes (z. B. Stickstoff in der Trockenmasse). Überlappende Analyten gehen nicht in die Substanzsumme ein und dürfen den umfassenden Gehalt nicht übersteigen."@de .
+msf:compositionComplete a owl:DatatypeProperty ;
+    rdfs:domain msf:PortionOfMatter ; rdfs:range xsd:boolean ;
+    rdfs:label "Zusammensetzung vollständig"@de , "composition complete"@en ;
+    skos:definition "true: Die Gehalte der nicht enthaltenen Stoffe bilden eine vollständige, überschneidungsfreie Zerlegung der Portionsmasse; die Substanzsumme wird auf Gleichheit geprüft, sonst nur als obere Grenze."@de .
+
+msf:FractionBasis a owl:Class ; rdfs:subClassOf skos:Concept ;
+    rdfs:label "Bezugsbasis"@de , "fraction basis"@en ;
+    skos:definition "Bezugsgröße eines Massenanteils (Frischmasse oder Trockenmasse)."@de .
+msf:FreshMassBasis a msf:FractionBasis ; skos:prefLabel "Frischmasse"@de , "fresh mass"@en .
+msf:DryMassBasis   a msf:FractionBasis ; skos:prefLabel "Trockenmasse"@de , "dry mass"@en .
+msf:fractionBasis a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain msf:SubstanceContent ; rdfs:range msf:FractionBasis ;
+    rdfs:label "Bezugsbasis"@de , "fraction basis"@en ;
+    skos:definition "Pflichtangabe zu msf:massFraction: Anteil an der Frischmasse der Portion oder an ihrem Trockenmassegehalt."@de .
+
+msf:substanceToleranceKg a owl:DatatypeProperty ; rdfs:domain msf:ProcessNode ; rdfs:range xsd:decimal ;
+    rdfs:label "Substanztoleranz (kg)"@de ;
+    skos:definition "Zulässige absolute Abweichung der Substanzbilanz und der Transferkoeffizienten je Stoff (Default 0.001 kg)."@de .
+
+msf:water     a msf:Substance ; skos:prefLabel "Wasser"@de , "water"@en ; msf:alignedChemicalEntity obo:CHEBI_15377 .
+msf:dryMatter a msf:Substance ; skos:prefLabel "Trockenmasse"@de , "dry matter"@en ;
+    skos:definition "Masse ohne Wasser; Bezugsgröße für Anteile auf Trockenmassebasis."@de .
+msf:nitrogen  a msf:Substance ; skos:prefLabel "Stickstoff"@de , "nitrogen"@en ;
+    msf:alignedChemicalEntity obo:CHEBI_25555 ; msf:containedInSubstance msf:dryMatter .

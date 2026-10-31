@@ -1,0 +1,22 @@
+TBox triples: 866
+declared classes: 79 (57 AFL-MSF, 22 external stubs)
+object properties: 53 (33 AFL-MSF); datatype properties: 15 (14 AFL-MSF)
+AllDisjointClasses axioms: 15, inducing 33 disjoint pairs
+functional: ['transfersPortion', 'ofSubstance', 'tcTargetFlow', 'fractionBasis']
+irreflexive: ['derivedFrom']
+FLW destinations: 10; core substances: ['dryMatter', 'nitrogen', 'water']
+
+SHACL node shapes: 24 (19 SPARQL-based, 5 SHACL Core); sh:sparql constraints: 28; property shapes: 11; triples: 257
+   Info       3  ReactiveExclusionShape, ResidualDestinationShape, RoleTraceabilityMainShape
+   Violation 18  FlowCouplingShape, GenealogyShape, MassBalanceShape, MassFractionShape, MaterialFlowShape, MaterialRoleShape, NestedContentShape, RoleCoherenceMainShape, RoleCoherenceResidualShape, StepCouplingShape, StockShape, SubstanceBalanceShape, SubstanceContentShape, SubstanceSumShape, TopologyShape, TransferCoefficientConsistencyShape, TransferCoefficientShape, TransferCoefficientSumShape
+   Warning    3  MassBalanceDataShape, SubstanceBalanceDataShape, TransferCoefficientCoverageShape
+
+agrifoodloop-msf-example.ttl: 259 triples
+
+agrifoodloop-msf-example-algae.ttl: 398 triples
+fixture-two-lots.ttl: 120 triples
+fixture-split-merge.ttl: 276 triples
+fixture-storage.ttl: 82 triples
+fixture-nitrogen.ttl: 48 triples
+fixture-two-systems.ttl: 92 triples
+fixture-boundary.ttl: 62 triples

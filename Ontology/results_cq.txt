@@ -1,0 +1,35 @@
+B1  Mass residual per process node (incl. stock change)
+    answer   [('S1_pressing', '0'), ('S2_pasteurisation', '0'), ('tank_juice', '0')]
+    expected [('S1_pressing', '0'), ('S2_pasteurisation', '0'), ('tank_juice', '0')]  -> OK
+B2  Substance residual per (node, substance)
+    answer   [('S1_pressing', 'dryMatter', '0'), ('S1_pressing', 'water', '0'), ('S2_pasteurisation', 'dryMatter', '0'), ('S2_pasteurisation', 'water', '0'), ('tank_juice', 'dryMatter', '0'), ('tank_juice', 'water', '0')]
+    expected [('S1_pressing', 'dryMatter', '0'), ('S1_pressing', 'water', '0'), ('S2_pasteurisation', 'dryMatter', '0'), ('S2_pasteurisation', 'water', '0'), ('tank_juice', 'dryMatter', '0'), ('tank_juice', 'water', '0')]  -> OK
+B3  Transfer-coefficient sum per (step, substance)
+    answer   [('S1_pressing', 'dryMatter', '1'), ('S1_pressing', 'water', '1'), ('S2_pasteurisation', 'dryMatter', '1'), ('S2_pasteurisation', 'water', '1')]
+    expected [('S1_pressing', 'dryMatter', '1'), ('S1_pressing', 'water', '1'), ('S2_pasteurisation', 'dryMatter', '1'), ('S2_pasteurisation', 'water', '1')]  -> OK
+B4  Nodes beyond their declared mass tolerance
+    answer   []
+    expected []  -> OK
+R1  Ancestors of finished batch JUP-2026-0007
+    answer   ['APP-2026-0007', 'JUC-2026-0007']
+    expected ['APP-2026-0007', 'JUC-2026-0007']  -> OK
+R2  Descendants of delivery lot APP-2026-0007 (recall)
+    answer   ['p_juicePasteurised', 'p_juiceRaw', 'p_pomace', 'p_vapour']
+    expected ['p_juicePasteurised', 'p_juiceRaw', 'p_pomace', 'p_vapour']  -> OK
+R3  Intermediates (main product of one step, feedstock of the next)
+    answer   ['JUC-2026-0007']
+    expected ['JUC-2026-0007']  -> OK
+R4  Residual flows and their FLW destination
+    answer   [('F2_pomace', 'AnimalFeed'), ('F4_vapour', '-')]
+    expected [('F2_pomace', 'AnimalFeed'), ('F4_vapour', '-')]  -> OK
+R5  Boundary classification of portions (roles realised in the system)
+    answer   [('p_juicePasteurised', 'MainProductRole'), ('p_pomace', 'ByProductRole'), ('p_vapour', 'ResidualRole')]
+    expected [('p_juicePasteurised', 'MainProductRole'), ('p_pomace', 'ByProductRole'), ('p_vapour', 'ResidualRole')]  -> OK
+K1  Batch-resolved dry-matter load of JUP-2026-0007
+    answer   [('APP-2026-0007', '90')]
+    expected [('APP-2026-0007', '90')]  -> OK
+K2  Steps whose substance balance is not verifiable
+    answer   ['pbr']
+    expected ['pbr']  -> OK
+
+11/11 competency questions return the expected answer

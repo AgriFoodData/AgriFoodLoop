@@ -1,0 +1,170 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+########################################################################
+# SHACL-Shapes — AFL-MSF v0.3
+########################################################################
+
+msf:_prefixes
+    sh:declare [ sh:prefix "msf"  ; sh:namespace "https://w3id.org/agrifoodloop/msf#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdf"  ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo"  ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "xsd"  ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# 1) MASSENBILANZ je Prozessknoten (Schritt ODER Lagerung): Σ Ein = Σ Aus + Δ Bestand
+msf:MassBalanceShape a sh:NodeShape ;
+    sh:targetClass msf:ProcessNode ;
+    sh:sparql [
+        sh:message "Massenbilanz verletzt: Σ Eingangsströme ≠ Σ Ausgangsströme + Bestandsänderung (Toleranz überschritten)." ;
+        sh:severity sh:Violation ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              { SELECT $this (COALESCE(SUM(?mi),0) AS ?inMass) WHERE {
+                  $this a msf:ProcessNode . OPTIONAL { ?fi msf:entersInto $this . ?fi msf:massKg ?mi . }
+                } GROUP BY $this }
+              { SELECT $this (COALESCE(SUM(?mo),0) AS ?outMass) WHERE {
+                  $this a msf:ProcessNode . OPTIONAL { ?fo msf:originatesFrom $this . ?fo msf:massKg ?mo . }
+                } GROUP BY $this }
+              { SELECT $this (COALESCE(SUM(?d),0) AS ?delta) WHERE {
+                  $this a msf:ProcessNode . OPTIONAL { $this msf:stockChangeKg ?d . }
+                } GROUP BY $this }
+              BIND( (?inMass - ?outMass - ?delta) AS ?raw )
+              BIND( IF(?raw < 0, -?raw, ?raw) AS ?diff )
+              OPTIONAL { $this msf:balanceToleranceKg ?tolX }
+              BIND( COALESCE(?tolX, 0.001) AS ?tol )
+              FILTER( ?diff > ?tol )
+            }
+        """ ] .
+
+# 2) SUBSTANZBILANZ je Prozessknoten und Stoff (Substanz-Bestand in v0.3 vernachlässigt)
+# Substanzbilanz greift NICHT an reaktiven Schritten (dort werden Stoffe gebildet/verbraucht; nur Massenbilanz gilt).
+msf:SubstanceBalanceShape a sh:NodeShape ;
+    sh:targetClass msf:ProcessNode ;
+    sh:sparql [
+        sh:message "Substanzbilanz verletzt: für mindestens einen Stoff ist Eingangs- ≠ Ausgangs-Substanzmasse." ;
+        sh:severity sh:Violation ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this ?subst WHERE {
+              { SELECT $this ?subst (SUM(?inc) AS ?inS) (SUM(?outc) AS ?outS) WHERE {
+                  $this a msf:ProcessNode .
+                  { ?f msf:entersInto $this . BIND(1 AS ?dir) } UNION { ?f msf:originatesFrom $this . BIND(0 AS ?dir) }
+                  ?f msf:hasSubstanceContent ?c . ?c msf:ofSubstance ?subst . ?c msf:massKg ?m .
+                  FILTER NOT EXISTS { $this a msf:ReactiveStep }
+                  BIND( IF(?dir = 1, ?m, 0) AS ?inc ) BIND( IF(?dir = 0, ?m, 0) AS ?outc )
+                } GROUP BY $this ?subst }
+              BIND( (?inS - ?outS) AS ?raw ) BIND( IF(?raw < 0, -?raw, ?raw) AS ?diff )
+              FILTER( ?diff > 0.001 )
+            }
+        """ ] .
+
+# 3) TRANSFERKOEFFIZIENTEN: Σ TC je (Schritt, Stoff) = 1
+msf:TransferCoefficientSumShape a sh:NodeShape ;
+    sh:targetClass msf:ProductionStep ;
+    sh:sparql [
+        sh:message "Σ der Transferkoeffizienten ≠ 1 für mindestens einen Stoff." ;
+        sh:severity sh:Violation ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this ?subst WHERE {
+              { SELECT $this ?subst (SUM(?cv) AS ?sumTC) WHERE {
+                  $this msf:hasTransferCoefficient ?tc . ?tc msf:ofSubstance ?subst . ?tc msf:coefficientValue ?cv .
+                } GROUP BY $this ?subst }
+              BIND( (?sumTC - 1.0) AS ?raw ) BIND( IF(?raw < 0, -?raw, ?raw) AS ?diff )
+              FILTER( ?diff > 0.001 )
+            }
+        """ ] .
+
+# 4) SUBSTANZSUMME ≤ PORTIONSMASSE
+msf:SubstanceSumShape a sh:NodeShape ;
+    sh:targetClass msf:PortionOfMatter ;
+    sh:sparql [
+        sh:message "Substanzsumme überschreitet die Gesamtmasse der Portion." ;
+        sh:severity sh:Violation ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this msf:massKg ?tot .
+              { SELECT $this (SUM(?sm) AS ?ssum) WHERE { $this msf:hasSubstanceContent ?c . ?c msf:massKg ?sm . } GROUP BY $this }
+              FILTER( ?ssum > (?tot + 0.001) )
+            }
+        """ ] .
+
+# 5) INTEGRITÄT
+msf:MaterialFlowShape a sh:NodeShape ;
+    sh:targetClass msf:MaterialFlow ;
+    sh:property [ sh:path msf:massKg ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+                  sh:message "Jeder Stoffstrom braucht genau einen nicht-negativen massKg-Wert." ] ;
+    sh:property [ sh:path msf:transfersPortion ; sh:maxCount 1 ;
+                  sh:message "Ein Stoffstrom transferiert höchstens eine Portion." ] .
+
+msf:SubstanceContentShape a sh:NodeShape ;
+    sh:targetClass msf:SubstanceContent ;
+    sh:property [ sh:path msf:ofSubstance ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path msf:massKg ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path msf:massFraction ; sh:minInclusive 0 ; sh:maxInclusive 1 ] .
+
+msf:TransferCoefficientShape a sh:NodeShape ;
+    sh:targetClass msf:TransferCoefficient ;
+    sh:property [ sh:path msf:coefficientValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:property [ sh:path msf:tcTargetFlow ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path msf:ofSubstance ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# 6) Reststoffströme (außer Emission) sollten einen FLW-Verbleib haben
+msf:ResidualDestinationShape a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ; sh:prefixes msf:_prefixes ;
+        sh:select """SELECT ?this WHERE { ?this a msf:ResidualFlow . FILTER NOT EXISTS { ?this a msf:EmissionFlow } }""" ] ;
+    sh:property [ sh:path msf:hasDestination ; sh:minCount 1 ; sh:severity sh:Info ;
+                  sh:message "Empfehlung: Reststoffstrom sollte einen FLW-Verbleib angeben." ] .
+
+# 7) ROLLEN-KOHÄRENZ: Rand-Klassifikation ↔ Kanten-Rollen ↔ Genealogie
+msf:RoleCoherenceMainShape a sh:NodeShape ;
+    sh:targetClass msf:MainProductRole ;
+    sh:sparql [
+        sh:message "Rollen-Inkohärenz: Hauptproduktrolle, aber Export über einen Reststoffstrom." ;
+        sh:severity sh:Violation ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this msf:roleRealizedIn ?sys . ?sys a msf:ProductionSystem .
+              ?portion msf:bearsRole $this .
+              ?sys obo:BFO_0000117 ?f . ?f a/rdfs:subClassOf* msf:ExportFlow .
+              ?f msf:transfersPortion ?portion . ?f a/rdfs:subClassOf* msf:ResidualFlow .
+            }
+        """ ] .
+
+msf:RoleCoherenceResidualShape a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ; sh:prefixes msf:_prefixes ;
+        sh:select """SELECT ?this WHERE { { ?this a msf:ByProductRole } UNION { ?this a msf:ResidualRole } }""" ] ;
+    sh:sparql [
+        sh:message "Rollen-Inkohärenz: Neben-/Reststoffrolle, aber Export über einen Hauptstrom." ;
+        sh:severity sh:Violation ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              $this msf:roleRealizedIn ?sys . ?sys a msf:ProductionSystem .
+              ?portion msf:bearsRole $this .
+              ?sys obo:BFO_0000117 ?f . ?f a/rdfs:subClassOf* msf:ExportFlow .
+              ?f msf:transfersPortion ?portion . ?f a/rdfs:subClassOf* msf:MainFlow .
+            }
+        """ ] .
+
+msf:RoleTraceabilityMainShape a sh:NodeShape ;
+    sh:targetClass msf:MainProductRole ;
+    sh:sparql [
+        sh:message "Empfehlung: Hauptprodukt ist über derivedFrom* nicht auf einen Importstrom zurückführbar." ;
+        sh:severity sh:Info ; sh:prefixes msf:_prefixes ;
+        sh:select """
+            SELECT $this WHERE {
+              ?portion msf:bearsRole $this .
+              FILTER NOT EXISTS {
+                ?portion msf:derivedFrom* ?anc . ?imp msf:transfersPortion ?anc . ?imp a/rdfs:subClassOf* msf:ImportFlow .
+              }
+            }
+        """ ] .
+
+# 8) Integrität jeder Materialrolle
+msf:MaterialRoleShape a sh:NodeShape ;
+    sh:targetClass msf:MaterialRole ;
+    sh:property [ sh:path msf:roleRealizedIn ; sh:minCount 1 ;
+                  sh:message "Eine Materialrolle muss in einem Prozess/System realisiert werden." ] .

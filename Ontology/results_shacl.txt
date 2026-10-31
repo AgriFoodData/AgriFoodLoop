@@ -1,0 +1,188 @@
+AFL-MSF v0.5.0 SHACL test matrix -- Python 3.13.12, rdflib 7.6.0, pySHACL 0.31.0, inference=rdfs
+  sha256 1a7fb207e50b0fb2  ttl/agrifoodloop-msf.ttl
+  sha256 9bccfe3ddfbb26f5  ttl/agrifoodloop-msf-shapes.ttl
+  sha256 503ceb06c4f34ff1  ttl/agrifoodloop-msf-example.ttl
+  sha256 1db760e62a145f32  ttl/agrifoodloop-msf-example-algae.ttl
+  sha256 8d25dae9766a18fa  ttl/fixtures/fixture-two-lots.ttl
+  sha256 0baf5bc77a1dfb9a  ttl/fixtures/fixture-split-merge.ttl
+  sha256 16e155aa07d9e099  ttl/fixtures/fixture-storage.ttl
+  sha256 5cb18f459126c1f6  ttl/fixtures/fixture-nitrogen.ttl
+  sha256 e78e05274be5cd43  ttl/fixtures/fixture-two-systems.ttl
+  sha256 6eb68dc6978a54d9  ttl/fixtures/fixture-boundary.ttl
+
+P1   apple juice line, as published                                         OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+P2   microalgae PBR, as published                                           OK
+     expected I=ReactiveExclusion
+     observed I=ReactiveExclusion  | status: accepted | conforms strict=False allow_warnings=True
+     results  ReactiveExclusion@pbr
+P3   two delivery lots with different dry-matter contents                   OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+P4   split into two pressings, merged again                                 OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+P5   storage with opening stock and stock change +20 kg                     OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+     v0.4.1 shapes: V=SubstanceBalance [SubstanceBalance@T] | status: violated
+P6   water, dry matter and nitrogen contained in dry matter                 OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+     v0.4.1 shapes: V=SubstanceSum [SubstanceSum@p_apples, SubstanceSum@p_juicePasteurised, SubstanceSum@p_juiceRaw, SubstanceSum@p_pomace] | status: violated
+P7   pomace: by-product of juice line, feedstock of pectin line             OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+P8   boundary fixture, unperturbed                                          OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+N1   flow F1a mass 750 -> 712 kg                                            OK
+     expected V=FlowCoupling,MassBalance
+     observed V=FlowCoupling,MassBalance  | status: violated | conforms strict=False allow_warnings=False
+     results  FlowCoupling@F1a_toTank, MassBalance@S1_pressing, MassBalance@tank_juice
+N2   raw juice water 660 -> 680, dry matter 90 -> 70 kg                     OK
+     expected V=SubstanceBalance,TransferCoefficientConsistency
+     observed V=SubstanceBalance,TransferCoefficientConsistency  | status: violated | conforms strict=False allow_warnings=False
+     results  SubstanceBalance@S1_pressing, SubstanceBalance@S2_pasteurisation, TransferCoefficientConsistency@S1_pressing, TransferCoefficientConsistency@S2_pasteurisation
+N5   pomace flow F2 without mass                                            OK
+     expected V=MaterialFlow; W=MassBalanceData
+     observed V=MaterialFlow; W=MassBalanceData  | status: violated | conforms strict=False allow_warnings=False
+     results  MassBalanceData@S1_pressing, MaterialFlow@F2_pomace
+     v0.4.1 shapes: V=MassBalance,MaterialFlow [MassBalance@S1_pressing, MaterialFlow@F2_pomace] | status: violated
+N5b  masses missing on both sides of the tank                               OK
+     expected V=MaterialFlow; W=MassBalanceData
+     observed V=MaterialFlow; W=MassBalanceData  | status: violated | conforms strict=False allow_warnings=False
+     results  MassBalanceData@S1_pressing, MassBalanceData@S2_pasteurisation, MassBalanceData@tank_juice, MaterialFlow@F1a_toTank, MaterialFlow@F1b_toS2
+     v0.4.1 shapes: V=MassBalance,MaterialFlow [MassBalance@S1_pressing, MassBalance@S2_pasteurisation, MaterialFlow@F1a_toTank, MaterialFlow@F1b_toS2] | status: violated
+N5c  pomace flow F2 without its dry-matter content                          OK
+     expected W=SubstanceBalanceData
+     observed W=SubstanceBalanceData  | status: insufficient data | conforms strict=False allow_warnings=True
+     results  SubstanceBalanceData@S1_pressing
+N13  tank stock change 0 -> 30 kg, no stock portions                        OK
+     expected V=MassBalance; W=SubstanceBalanceData
+     observed V=MassBalance; W=SubstanceBalanceData  | status: violated | conforms strict=False allow_warnings=False
+     results  MassBalance@tank_juice, SubstanceBalanceData@tank_juice
+N14  PBR retyped from ReactiveStep to TransformationStep                    OK
+     expected V=SubstanceBalance; W=TransferCoefficientCoverage
+     observed V=SubstanceBalance; W=TransferCoefficientCoverage  | status: violated | conforms strict=False allow_warnings=False
+     results  SubstanceBalance@pbr, TransferCoefficientCoverage@pbr
+N15  PBR oxygen export 100 -> 60 kg (flow only)                             OK
+     expected V=FlowCoupling,MassBalance; I=ReactiveExclusion
+     observed V=FlowCoupling,MassBalance; I=ReactiveExclusion  | status: violated | conforms strict=False allow_warnings=False
+     results  FlowCoupling@F_o2, MassBalance@pbr, ReactiveExclusion@pbr
+C16  extra 5 kg leaving a MaterialSource (boundary nodes are not balanced)  OK
+     expected I=ReactiveExclusion
+     observed I=ReactiveExclusion  | status: accepted | conforms strict=False allow_warnings=True
+     results  ReactiveExclusion@pbr
+N3   dry-matter coefficients at S1 sum to 0.8333                            OK
+     expected V=TransferCoefficientConsistency,TransferCoefficientSum
+     observed V=TransferCoefficientConsistency,TransferCoefficientSum  | status: violated | conforms strict=False allow_warnings=False
+     results  TransferCoefficientConsistency@S1_pressing, TransferCoefficientSum@S1_pressing
+N3b  dry-matter coefficients 0.5/0.5: sum one, outputs 90/60 kg             OK
+     expected V=TransferCoefficientConsistency
+     observed V=TransferCoefficientConsistency  | status: violated | conforms strict=False allow_warnings=False
+     results  TransferCoefficientConsistency@S1_pressing
+     v0.4.1 shapes: - [-] | status: accepted
+N7   coefficient without target flow                                        OK
+     expected V=TransferCoefficient; W=TransferCoefficientCoverage
+     observed V=TransferCoefficient; W=TransferCoefficientCoverage  | status: violated | conforms strict=False allow_warnings=False
+     results  TransferCoefficient@tc_water_juice, TransferCoefficientCoverage@S1_pressing
+N7b  S2 without dry-matter coefficients                                     OK
+     expected W=TransferCoefficientCoverage
+     observed W=TransferCoefficientCoverage  | status: insufficient data | conforms strict=False allow_warnings=True
+     results  TransferCoefficientCoverage@S2_pasteurisation
+     v0.4.1 shapes: - [-] | status: accepted
+N17  product flow F3 transfers the raw juice instead of the pasteurised bat OK
+     expected V=FlowCoupling,StepCoupling
+     observed V=FlowCoupling,StepCoupling  | status: violated | conforms strict=False allow_warnings=False
+     results  FlowCoupling@F3_juice, StepCoupling@S2_pasteurisation
+N18  pomace derived from raw juice (no node witnesses it)                   OK
+     expected V=Genealogy
+     observed V=Genealogy  | status: violated | conforms strict=False allow_warnings=False
+     results  Genealogy@p_pomace
+N19  apples derived from the finished juice (cycle)                         OK
+     expected V=Genealogy
+     observed V=Genealogy  | status: violated | conforms strict=False allow_warnings=False
+     results  Genealogy@p_apples, Genealogy@p_juicePasteurised, Genealogy@p_juiceRaw
+N11  genealogy link raw juice -> apples removed                             OK
+     expected I=RoleTraceabilityMain
+     observed I=RoleTraceabilityMain  | status: accepted | conforms strict=False allow_warnings=True
+     results  RoleTraceabilityMain@role_juiceRaw_main, RoleTraceabilityMain@role_saft
+N4   apple dry matter 150 -> 400 kg                                         OK
+     expected V=MassFraction,SubstanceBalance,SubstanceSum,TransferCoefficientConsistency
+     observed V=MassFraction,SubstanceBalance,SubstanceSum,TransferCoefficientConsistency  | status: violated | conforms strict=False allow_warnings=False
+     results  MassFraction@sc_apples_dm, SubstanceBalance@S1_pressing, SubstanceSum@p_apples, TransferCoefficientConsistency@S1_pressing
+N6   water mass fraction 0.85 -> 1.4                                        OK
+     expected V=MassFraction,SubstanceContent
+     observed V=MassFraction,SubstanceContent  | status: violated | conforms strict=False allow_warnings=False
+     results  MassFraction@sc_apples_water, SubstanceContent@sc_apples_water
+N6b  mass fraction without basis                                            OK
+     expected V=MassFraction
+     observed V=MassFraction  | status: violated | conforms strict=False allow_warnings=False
+     results  MassFraction@sc_apples_water
+N21  pomace nitrogen 0.36 -> 70 kg (exceeds dry matter)                     OK
+     expected V=NestedContent,SubstanceBalance,TransferCoefficientConsistency
+     observed V=NestedContent,SubstanceBalance,TransferCoefficientConsistency  | status: violated | conforms strict=False allow_warnings=False
+     results  NestedContent@p_pomace, SubstanceBalance@S1_pressing, TransferCoefficientConsistency@S1_pressing
+N22  stock change 20 -> 25 kg against stock portions                        OK
+     expected V=MassBalance,Stock
+     observed V=MassBalance,Stock  | status: violated | conforms strict=False allow_warnings=False
+     results  MassBalance@T, Stock@T
+N23  closing stock dry matter 10.5 -> 12.5 kg (mass kept)                   OK
+     expected V=SubstanceBalance
+     observed V=SubstanceBalance  | status: violated | conforms strict=False allow_warnings=False
+     results  SubstanceBalance@T
+N8   residual flow without FLW destination                                  OK
+     expected I=ResidualDestination
+     observed I=ResidualDestination  | status: accepted | conforms strict=False allow_warnings=True
+     results  ResidualDestination@F2_pomace
+N9   pomace role by-product -> main product                                 OK
+     expected V=RoleCoherenceMain
+     observed V=RoleCoherenceMain  | status: violated | conforms strict=False allow_warnings=False
+     results  RoleCoherenceMain@role_pomace
+N10  juice role main product -> residual                                    OK
+     expected V=RoleCoherenceResidual
+     observed V=RoleCoherenceResidual  | status: violated | conforms strict=False allow_warnings=False
+     results  RoleCoherenceResidual@role_saft
+N12  role without roleRealizedIn                                            OK
+     expected V=MaterialRole
+     observed V=MaterialRole  | status: violated | conforms strict=False allow_warnings=False
+     results  MaterialRole@role_pomace
+N24  F2 (export of the juice line) also asserted part of the pectin line    OK
+     expected V=Topology
+     observed V=Topology  | status: violated | conforms strict=False allow_warnings=False
+     results  Topology@F2_pomace
+B1   mass deviation 0.009 kg at tau = 0.010 kg                              OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+B2   mass deviation 0.010 kg at tau = 0.010 kg                              OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+B3   mass deviation 0.011 kg at tau = 0.010 kg                              OK
+     expected V=MassBalance
+     observed V=MassBalance  | status: violated | conforms strict=False allow_warnings=False
+     results  MassBalance@X
+B4   water deviation 0.0009 kg at tau_s = 0.001 kg                          OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+B5   water deviation 0.0010 kg at tau_s = 0.001 kg                          OK
+     expected -
+     observed -  | status: accepted | conforms strict=True allow_warnings=True
+     results  -
+B6   water deviation 0.0011 kg at tau_s = 0.001 kg                          OK
+     expected V=SubstanceBalance
+     observed V=SubstanceBalance  | status: violated | conforms strict=False allow_warnings=False
+     results  SubstanceBalance@Y
+
+42/42 tests match their expected result

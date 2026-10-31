@@ -1,0 +1,31 @@
+owlready2 0.51 (bundled HermiT), openjdk version "17.0.21" 2026-10-20, Apple M5 Pro, Darwin arm64
+
+Consistency and unsatisfiable classes (HermiT); classification time median of 3 runs:
+   TBox only          consistent=True unsatisfiable=0 time=0.34 s (min/max 0.33/0.55)
+   apple juice        consistent=True unsatisfiable=0 time=0.37 s (min/max 0.37/0.42)
+   microalgae PBR     consistent=True unsatisfiable=0 time=0.43 s (min/max 0.42/0.47)
+   two lots           consistent=True unsatisfiable=0 time=0.45 s
+   split and merge    consistent=True unsatisfiable=0 time=0.41 s
+   storage            consistent=True unsatisfiable=0 time=0.42 s
+   nitrogen           consistent=True unsatisfiable=0 time=0.47 s
+   two systems        consistent=True unsatisfiable=0 time=0.40 s
+   boundary           consistent=True unsatisfiable=0 time=0.34 s
+
+Disjointness mutation test: 15 AllDisjointClasses axioms
+    1 Batch / BulkPortion                                          pairs= 1 effective=1
+    2 CoProductFlow / ByProductFlow / WasteFlow / LossFlow         pairs= 6 effective=6
+    3 Equipment / PortionOfMatter                                  pairs= 1 effective=1
+    4 ExtensiveQuality / IntensiveQuality                          pairs= 1 effective=1
+    5 FeedstockRole / ProductRole                                  pairs= 1 effective=1
+    6 FlowEndpoint / MaterialFlow / ProductionSystem               pairs= 3 effective=3
+    7 ImportFlow / ExportFlow / InternalFlow                       pairs= 3 effective=3
+    8 MainFlow / ResidualFlow                                      pairs= 1 effective=1
+    9 MainProductRole / ByProductRole / ResidualRole               pairs= 3 effective=3
+   10 MaterialSource / MaterialSink                                pairs= 1 effective=1
+   11 PortionOfMatter / Substance / SubstanceContent / TransferCoe pairs= 6 effective=6
+   12 ProcessNode / BoundaryNode                                   pairs= 1 effective=1
+   13 ProductFlow / ElementaryFlow                                 pairs= 1 effective=1
+   14 ProductionStep / Storage                                     pairs= 1 effective=1
+   15 SolidState / LiquidState / GaseousState                      pairs= 3 effective=3
+
+TOTAL: 33/33 pairs caught by their own axiom and undetected once it is removed

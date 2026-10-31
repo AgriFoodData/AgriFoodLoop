@@ -1,0 +1,493 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+########################################################################
+# SHACL-Shapes — AFL-MSF v0.5.0 (Kandidat)
+#
+# Ergebnisschwere als fachlicher Status je Bilanzobjekt:
+#   sh:Violation  Bilanz/Invariante verletzt
+#   sh:Warning    unzureichende Datengrundlage (Bilanz wird NICHT ausgewertet)
+#   sh:Info       bewusst nicht ausgewertet oder Empfehlung
+#   kein Ergebnis Bilanz erfüllt
+# Nach SHACL ist sh:conforms nur ohne jedes Ergebnis true; der Harness weist
+# deshalb Schwere, Konformitätsflag und fachlichen Status getrennt aus.
+#
+# Toleranzen werden aus dem Graphen gelesen: msf:balanceToleranceKg (Masse),
+# msf:substanceToleranceKg (Stoffe), je Prozessknoten; ohne Angabe 0.001 kg.
+# Arithmetik in xsd:decimal (exakt).
+########################################################################
+
+msf:_prefixes
+    sh:declare [ sh:prefix "msf"  ; sh:namespace "https://w3id.org/agrifoodloop/msf#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdf"  ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "obo"  ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "xsd"  ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+########################################################################
+# A) BILANZEN — erst Datensuffizienz, dann Arithmetik
+########################################################################
+
+# (M) Massenbilanz je Prozessknoten: |Σ Ein − Σ Aus − Δ| ≤ τ.
+# Ausgewertet nur, wenn jeder angrenzende Strom eine Masse trägt und eine Lagerung Δ angibt.
+msf:MassBalanceShape a sh:NodeShape ;
+    sh:targetClass msf:ProcessNode ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Massenbilanz verletzt: Abweichung {?value} kg über der Toleranz." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              FILTER NOT EXISTS { { ?f msf:entersInto $this } UNION { ?f msf:originatesFrom $this }
+                                  FILTER NOT EXISTS { ?f msf:massKg ?m0 } }
+              FILTER NOT EXISTS { $this a msf:Storage . FILTER NOT EXISTS { $this msf:stockChangeKg ?d0 } }
+              { SELECT $this (COALESCE(SUM(?mi), 0.0) AS ?inMass) WHERE {
+                  $this a msf:ProcessNode . OPTIONAL { ?fi msf:entersInto $this ; msf:massKg ?mi } } GROUP BY $this }
+              { SELECT $this (COALESCE(SUM(?mo), 0.0) AS ?outMass) WHERE {
+                  $this a msf:ProcessNode . OPTIONAL { ?fo msf:originatesFrom $this ; msf:massKg ?mo } } GROUP BY $this }
+              OPTIONAL { $this msf:stockChangeKg ?dX }
+              OPTIONAL { $this msf:balanceToleranceKg ?tX }
+              BIND( COALESCE(?tX, 0.001) AS ?tol )
+              BIND( ABS(?inMass - ?outMass - COALESCE(?dX, 0.0)) AS ?value )
+              FILTER( ?value > ?tol )
+            }
+        """ ] .
+
+msf:MassBalanceDataShape a sh:NodeShape ;
+    sh:targetClass msf:ProcessNode ;
+    sh:severity sh:Warning ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Massenbilanz nicht auswertbar: Angabe fehlt an {?value} (unzureichende Datengrundlage)." ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+              $this a msf:ProcessNode .
+              { { ?value msf:entersInto $this } UNION { ?value msf:originatesFrom $this }
+                FILTER NOT EXISTS { ?value msf:massKg ?m } }
+              UNION
+              { $this a msf:Storage . FILTER NOT EXISTS { $this msf:stockChangeKg ?d } BIND($this AS ?value) }
+            }
+        """ ] .
+
+# (S) Substanzbilanz je Prozessknoten und Stoff: |Σ Ein_s − Σ Aus_s − Δ_s| ≤ τ_s,
+# Δ_s = Σ Endbestand_s − Σ Anfangsbestand_s (Lagerung), sonst 0. Nicht an reaktiven Schritten.
+msf:SubstanceBalanceShape a sh:NodeShape ;
+    sh:targetClass msf:ProcessNode ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Substanzbilanz verletzt für {?s}: Abweichung {?value} kg über der Toleranz." ;
+        sh:select """
+            SELECT $this ?s ?value WHERE {
+              FILTER NOT EXISTS { $this a msf:ReactiveStep }
+              { SELECT $this ?s (SUM(?mi) AS ?inS) WHERE {
+                  ?fi msf:entersInto $this ; msf:hasSubstanceContent ?ci .
+                  ?ci msf:ofSubstance ?s ; msf:massKg ?mi } GROUP BY $this ?s }
+              OPTIONAL { SELECT $this ?s (SUM(?mo) AS ?outS) WHERE {
+                  ?fo msf:originatesFrom $this ; msf:hasSubstanceContent ?co .
+                  ?co msf:ofSubstance ?s ; msf:massKg ?mo } GROUP BY $this ?s }
+              OPTIONAL { SELECT $this ?s (SUM(?mc) AS ?closeS) WHERE {
+                  $this msf:closingStock ?cp . ?cp msf:hasSubstanceContent ?cc .
+                  ?cc msf:ofSubstance ?s ; msf:massKg ?mc } GROUP BY $this ?s }
+              OPTIONAL { SELECT $this ?s (SUM(?mq) AS ?openS) WHERE {
+                  $this msf:openingStock ?op . ?op msf:hasSubstanceContent ?oc .
+                  ?oc msf:ofSubstance ?s ; msf:massKg ?mq } GROUP BY $this ?s }
+              FILTER NOT EXISTS { { ?g msf:entersInto $this } UNION { ?g msf:originatesFrom $this }
+                                  FILTER NOT EXISTS { ?g msf:hasSubstanceContent/msf:ofSubstance ?s } }
+              FILTER NOT EXISTS { $this msf:openingStock|msf:closingStock ?sp .
+                                  FILTER NOT EXISTS { ?sp msf:hasSubstanceContent/msf:ofSubstance ?s } }
+              FILTER NOT EXISTS { $this msf:stockChangeKg ?d . FILTER(?d != 0)
+                                  FILTER NOT EXISTS { $this msf:openingStock|msf:closingStock ?sp2 } }
+              OPTIONAL { $this msf:substanceToleranceKg ?tX }
+              BIND( COALESCE(?tX, 0.001) AS ?tol )
+              BIND( ABS(?inS - COALESCE(?outS, 0.0) - (COALESCE(?closeS, 0.0) - COALESCE(?openS, 0.0))) AS ?value )
+              FILTER( ?value > ?tol )
+            }
+        """ ] .
+
+# Ein Stoff ist an einem Knoten relevant, sobald ein angrenzender Strom oder Bestand einen
+# Gehalt ungleich null angibt; dann muss jeder angrenzende Strom/Bestand ihn angeben (auch 0).
+msf:SubstanceBalanceDataShape a sh:NodeShape ;
+    sh:targetClass msf:ProcessNode ;
+    sh:severity sh:Warning ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Substanzbilanz für {?s} nicht auswertbar: Gehalt fehlt an {?value} (unzureichende Datengrundlage)." ;
+        sh:select """
+            SELECT DISTINCT $this ?s ?value WHERE {
+              FILTER NOT EXISTS { $this a msf:ReactiveStep }
+              { ?h msf:entersInto $this } UNION { ?h msf:originatesFrom $this } UNION { $this msf:openingStock|msf:closingStock ?h }
+              ?h msf:hasSubstanceContent ?c1 . ?c1 msf:ofSubstance ?s ; msf:massKg ?m1 .
+              { ?value msf:entersInto $this } UNION { ?value msf:originatesFrom $this }
+                UNION { $this msf:openingStock|msf:closingStock ?value }
+              FILTER( ?m1 != 0 )
+              FILTER NOT EXISTS { ?value msf:hasSubstanceContent/msf:ofSubstance ?s }
+            }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Substanzbilanz für {?s} nicht auswertbar: Bestandsänderung ohne Bestandsportionen (unzureichende Datengrundlage)." ;
+        sh:select """
+            SELECT DISTINCT $this ?s WHERE {
+              FILTER NOT EXISTS { $this a msf:ReactiveStep }
+              $this msf:stockChangeKg ?d .
+              { ?h msf:entersInto $this } UNION { ?h msf:originatesFrom $this }
+              ?h msf:hasSubstanceContent ?c1 . ?c1 msf:ofSubstance ?s ; msf:massKg ?m1 .
+              FILTER( ?m1 != 0 && ?d != 0 )
+              FILTER NOT EXISTS { $this msf:openingStock|msf:closingStock ?sp }
+            }
+        """ ] .
+
+msf:ReactiveExclusionShape a sh:NodeShape ;
+    sh:targetClass msf:ReactiveStep ;
+    sh:severity sh:Info ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Substanzbilanz bewusst nicht ausgewertet: reaktiver Schritt (Massenbilanz gilt weiter)." ;
+        sh:select """ SELECT $this WHERE { $this a msf:ReactiveStep } """ ] .
+
+########################################################################
+# B) TRANSFERKOEFFIZIENTEN
+########################################################################
+
+# Σ TC je (Schritt, Stoff) = 1, als Massenäquivalent |Σc − 1|·Σ Ein_s ≤ τ_s.
+msf:TransferCoefficientSumShape a sh:NodeShape ;
+    sh:targetClass msf:ProductionStep ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Σ der Transferkoeffizienten für {?s} ≠ 1 (Massenäquivalent {?value})." ;
+        sh:select """
+            SELECT $this ?s ?value WHERE {
+              { SELECT $this ?s (SUM(?cv) AS ?sumTC) WHERE {
+                  $this msf:hasTransferCoefficient ?tc . ?tc msf:ofSubstance ?s ; msf:coefficientValue ?cv .
+                } GROUP BY $this ?s }
+              OPTIONAL { SELECT $this ?s (SUM(?mi) AS ?inS) WHERE {
+                  ?fi msf:entersInto $this ; msf:hasSubstanceContent ?ci .
+                  ?ci msf:ofSubstance ?s ; msf:massKg ?mi } GROUP BY $this ?s }
+              OPTIONAL { $this msf:substanceToleranceKg ?tX }
+              BIND( COALESCE(?tX, 0.001) AS ?tol )
+              BIND( ABS(?sumTC - 1.0) AS ?dev )
+              BIND( IF(BOUND(?inS), ?dev * ?inS, ?dev) AS ?value )
+              FILTER( (BOUND(?inS) && ?value > ?tol) || (!BOUND(?inS) && ?dev > 0.000001) )
+            }
+        """ ] .
+
+# (T) Koeffizient und dokumentierte Ausgangsmenge: |m_s(g) − c·Σ Ein_s| ≤ τ_s.
+msf:TransferCoefficientConsistencyShape a sh:NodeShape ;
+    sh:targetClass msf:ProductionStep ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Transferkoeffizient {?value} für {?s} passt nicht zur dokumentierten Ausgangsmenge." ;
+        sh:select """
+            SELECT $this ?s ?value WHERE {
+              FILTER NOT EXISTS { $this a msf:ReactiveStep }
+              $this msf:hasTransferCoefficient ?value .
+              ?value msf:ofSubstance ?s ; msf:coefficientValue ?c ; msf:tcTargetFlow ?g .
+              ?g msf:hasSubstanceContent ?cg . ?cg msf:ofSubstance ?s ; msf:massKg ?mg .
+              { SELECT $this ?s (SUM(?mi) AS ?inS) WHERE {
+                  ?fi msf:entersInto $this ; msf:hasSubstanceContent ?ci .
+                  ?ci msf:ofSubstance ?s ; msf:massKg ?mi } GROUP BY $this ?s }
+              FILTER NOT EXISTS { ?fx msf:entersInto $this .
+                                  FILTER NOT EXISTS { ?fx msf:hasSubstanceContent/msf:ofSubstance ?s } }
+              OPTIONAL { $this msf:substanceToleranceKg ?tX }
+              BIND( COALESCE(?tX, 0.001) AS ?tol )
+              FILTER( ABS(?mg - ?c * ?inS) > ?tol )
+            }
+        """ ] .
+
+# Fehlender Koeffizient: nur ableitbar, wenn genau ein Ausgangsstrom den Stoff führt (c = 1).
+msf:TransferCoefficientCoverageShape a sh:NodeShape ;
+    sh:targetClass msf:ProductionStep ;
+    sh:severity sh:Warning ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Transferkoeffizient für {?s} nach {?value} fehlt: Zurechnung unvollständig." ;
+        sh:select """
+            SELECT DISTINCT $this ?s ?value WHERE {
+              FILTER NOT EXISTS { $this a msf:ReactiveStep }
+              ?value msf:originatesFrom $this ; msf:hasSubstanceContent/msf:ofSubstance ?s .
+              ?g2 msf:originatesFrom $this ; msf:hasSubstanceContent/msf:ofSubstance ?s .
+              FILTER( ?g2 != ?value )
+              FILTER NOT EXISTS { $this msf:hasTransferCoefficient ?tc .
+                                  ?tc msf:ofSubstance ?s ; msf:tcTargetFlow ?value }
+            }
+        """ ] .
+
+########################################################################
+# C) KOPPLUNG von Flussgraph und Genealogie (C1)
+########################################################################
+
+msf:FlowCouplingShape a sh:NodeShape ;
+    sh:targetClass msf:MaterialFlow ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: Strom verlässt {?value}, das die transferierte Portion nicht erzeugt." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:originatesFrom ?value ; msf:transfersPortion ?p . ?value a msf:ProductionStep .
+              FILTER NOT EXISTS { ?value msf:stepProduces ?p } }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: Strom mündet in {?value}, das die transferierte Portion nicht verbraucht." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:entersInto ?value ; msf:transfersPortion ?p . ?value a msf:ProductionStep .
+              FILTER NOT EXISTS { ?value msf:stepConsumes ?p } }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: Strom an Lagerung {?value}, die die transferierte Portion nicht lagert." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              { $this msf:originatesFrom ?value } UNION { $this msf:entersInto ?value }
+              ?value a msf:Storage . $this msf:transfersPortion ?p .
+              FILTER NOT EXISTS { ?value msf:storesPortion ?p } }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: Strommasse weicht von der Masse der transferierten Portion {?value} ab." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:transfersPortion ?value ; msf:massKg ?mf . ?value msf:massKg ?mp .
+              OPTIONAL { $this msf:originatesFrom ?n1 . ?n1 msf:balanceToleranceKg ?t1 }
+              OPTIONAL { $this msf:entersInto ?n2 . ?n2 msf:balanceToleranceKg ?t2 }
+              BIND( COALESCE(?t1, ?t2, 0.001) AS ?tol )
+              FILTER( ABS(?mf - ?mp) > ?tol ) }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: Gehalt an {?value} im Strom weicht vom Gehalt der Portion ab." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:transfersPortion ?p ; msf:hasSubstanceContent ?cf .
+              ?cf msf:ofSubstance ?value ; msf:massKg ?mf .
+              ?p msf:hasSubstanceContent ?cp . ?cp msf:ofSubstance ?value ; msf:massKg ?mp .
+              OPTIONAL { $this msf:originatesFrom ?n1 . ?n1 msf:substanceToleranceKg ?t1 }
+              OPTIONAL { $this msf:entersInto ?n2 . ?n2 msf:substanceToleranceKg ?t2 }
+              BIND( COALESCE(?t1, ?t2, 0.001) AS ?tol )
+              FILTER( ABS(?mf - ?mp) > ?tol ) }
+        """ ] .
+
+msf:StepCouplingShape a sh:NodeShape ;
+    sh:targetClass msf:ProductionStep ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: erzeugte Portion {?value} verlässt den Schritt über keinen Strom." ;
+        sh:select """
+            SELECT $this ?value WHERE { $this msf:stepProduces ?value .
+              FILTER NOT EXISTS { ?f msf:originatesFrom $this ; msf:transfersPortion ?value } }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Kopplung verletzt: verbrauchte Portion {?value} erreicht den Schritt über keinen Strom." ;
+        sh:select """
+            SELECT $this ?value WHERE { $this msf:stepConsumes ?value .
+              FILTER NOT EXISTS { ?f msf:entersInto $this ; msf:transfersPortion ?value } }
+        """ ] .
+
+msf:GenealogyShape a sh:NodeShape ;
+    sh:targetClass msf:PortionOfMatter ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Ableitung aus {?value} ohne Prozessknoten, der die Vorgängerportion aufnimmt und diese Portion abgibt." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:derivedFrom ?value .
+              FILTER NOT EXISTS {
+                ?n a msf:ProcessNode .
+                { ?fi msf:entersInto ?n ; msf:transfersPortion ?value } UNION { ?n msf:openingStock ?value }
+                  UNION { ?n msf:stepConsumes ?value }
+                { ?fo msf:originatesFrom ?n ; msf:transfersPortion $this } UNION { ?n msf:closingStock $this }
+                  UNION { ?n msf:stepProduces $this } } }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Zyklische Genealogie: Portion ist mittelbar aus sich selbst abgeleitet." ;
+        sh:select """ SELECT $this WHERE { $this msf:derivedFrom+ $this } """ ] .
+
+# Bestandsänderung und Bestandsportionen: |Δ − (Σ Endbestand − Σ Anfangsbestand)| ≤ τ.
+msf:StockShape a sh:NodeShape ;
+    sh:targetClass msf:Storage ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Bestandsänderung widerspricht Anfangs- und Endbestand (Abweichung {?value} kg)." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:stockChangeKg ?d .
+              FILTER EXISTS { $this msf:openingStock|msf:closingStock ?any }
+              OPTIONAL { SELECT $this (SUM(?mc) AS ?cS) WHERE { $this msf:closingStock ?c . ?c msf:massKg ?mc } GROUP BY $this }
+              OPTIONAL { SELECT $this (SUM(?mo) AS ?oS) WHERE { $this msf:openingStock ?o . ?o msf:massKg ?mo } GROUP BY $this }
+              OPTIONAL { $this msf:balanceToleranceKg ?tX }
+              BIND( COALESCE(?tX, 0.001) AS ?tol )
+              BIND( ABS(?d - (COALESCE(?cS, 0.0) - COALESCE(?oS, 0.0))) AS ?value )
+              FILTER( ?value > ?tol ) }
+        """ ] .
+
+########################################################################
+# D) ZUSAMMENSETZUNG — überlappende Analyten, Vollständigkeit, Bezugsbasis
+########################################################################
+
+# Summe der nicht enthaltenen Stoffe ≤ Portionsmasse; bei compositionComplete true: = Portionsmasse.
+msf:SubstanceSumShape a sh:NodeShape ;
+    sh:targetClass msf:PortionOfMatter ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Substanzsumme widerspricht der Portionsmasse (Differenz {?value} kg)." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:massKg ?tot .
+              { SELECT $this (SUM(?sm) AS ?ssum) WHERE {
+                  $this msf:hasSubstanceContent ?c . ?c msf:ofSubstance ?s ; msf:massKg ?sm .
+                  FILTER NOT EXISTS { ?s msf:containedInSubstance ?outer } } GROUP BY $this }
+              OPTIONAL { $this msf:compositionComplete ?cc }
+              OPTIONAL { SELECT $this (MIN(?tX) AS ?tmin) WHERE {
+                  ?n msf:substanceToleranceKg ?tX . { ?n msf:stepProduces $this } UNION { ?n msf:stepConsumes $this }
+                } GROUP BY $this }
+              BIND( COALESCE(?tmin, 0.001) AS ?tol )
+              BIND( ?ssum - ?tot AS ?value )
+              FILTER( ?value > ?tol || (COALESCE(?cc, false) && ABS(?value) > ?tol) ) }
+        """ ] .
+
+msf:NestedContentShape a sh:NodeShape ;
+    sh:targetClass msf:PortionOfMatter ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Gehalt an {?value} übersteigt den Gehalt des umfassenden Stoffes." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:hasSubstanceContent ?ci . ?ci msf:ofSubstance ?value ; msf:massKg ?mi .
+              ?value msf:containedInSubstance ?o .
+              $this msf:hasSubstanceContent ?co . ?co msf:ofSubstance ?o ; msf:massKg ?mo .
+              OPTIONAL { SELECT $this (MIN(?tX) AS ?tmin) WHERE {
+                  ?n msf:substanceToleranceKg ?tX . { ?n msf:stepProduces $this } UNION { ?n msf:stepConsumes $this }
+                } GROUP BY $this }
+              BIND( COALESCE(?tmin, 0.001) AS ?tol )
+              FILTER( ?mi > ?mo + ?tol ) }
+        """ ] .
+
+msf:MassFractionShape a sh:NodeShape ;
+    sh:targetClass msf:SubstanceContent ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Massenanteil ohne Bezugsbasis (msf:fractionBasis)." ;
+        sh:select """ SELECT $this WHERE { $this msf:massFraction ?f . FILTER NOT EXISTS { $this msf:fractionBasis ?b } } """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Bezugsbasis Trockenmasse nicht auflösbar: Portion {?value} ohne Trockenmassegehalt." ;
+        sh:select """
+            SELECT $this ?value WHERE { $this msf:fractionBasis msf:DryMassBasis .
+              ?value msf:hasSubstanceContent $this ; a msf:PortionOfMatter .
+              FILTER NOT EXISTS { ?value msf:hasSubstanceContent/msf:ofSubstance msf:dryMatter } }
+        """ ] ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Massenanteil widerspricht Gehalt und Bezugsmasse (Abweichung {?value} kg)." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:massFraction ?f ; msf:massKg ?m ; msf:fractionBasis ?b .
+              ?p msf:hasSubstanceContent $this ; a msf:PortionOfMatter .
+              OPTIONAL { ?p msf:massKg ?pm . FILTER( ?b = msf:FreshMassBasis ) }
+              OPTIONAL { ?p msf:hasSubstanceContent ?cd . ?cd msf:ofSubstance msf:dryMatter ; msf:massKg ?dm .
+                         FILTER( ?b = msf:DryMassBasis ) }
+              BIND( COALESCE(?pm, ?dm) AS ?ref )
+              FILTER( BOUND(?ref) )
+              OPTIONAL { SELECT ?p (MIN(?tX) AS ?tmin) WHERE {
+                  ?n msf:substanceToleranceKg ?tX . { ?n msf:stepProduces ?p } UNION { ?n msf:stepConsumes ?p }
+                } GROUP BY ?p }
+              BIND( COALESCE(?tmin, 0.001) AS ?tol )
+              BIND( ABS(?m - ?f * ?ref) AS ?value )
+              FILTER( ?value > ?tol ) }
+        """ ] .
+
+########################################################################
+# E) INTEGRITÄT
+########################################################################
+
+msf:MaterialFlowShape a sh:NodeShape ;
+    sh:targetClass msf:MaterialFlow ;
+    sh:severity sh:Violation ;
+    sh:property [ sh:path msf:massKg ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:decimal ; sh:minInclusive 0 ;
+                  sh:message "Jeder Stoffstrom braucht genau einen nicht-negativen massKg-Wert." ] ;
+    sh:property [ sh:path msf:transfersPortion ; sh:maxCount 1 ;
+                  sh:message "Ein Stoffstrom transferiert höchstens eine Portion." ] .
+
+msf:SubstanceContentShape a sh:NodeShape ;
+    sh:targetClass msf:SubstanceContent ;
+    sh:severity sh:Violation ;
+    sh:property [ sh:path msf:ofSubstance ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path msf:massKg ; sh:minInclusive 0 ] ;
+    sh:property [ sh:path msf:massFraction ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:property [ sh:path msf:fractionBasis ; sh:maxCount 1 ; sh:in ( msf:FreshMassBasis msf:DryMassBasis ) ] .
+
+msf:TransferCoefficientShape a sh:NodeShape ;
+    sh:targetClass msf:TransferCoefficient ;
+    sh:severity sh:Violation ;
+    sh:property [ sh:path msf:coefficientValue ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 0 ; sh:maxInclusive 1 ] ;
+    sh:property [ sh:path msf:tcTargetFlow ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path msf:ofSubstance ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# Reststoffströme (außer Emission) sollten einen FLW-Verbleib haben (Empfehlung).
+msf:ResidualDestinationShape a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ; sh:prefixes msf:_prefixes ;
+        sh:select """SELECT ?this WHERE { ?this a msf:ResidualFlow . FILTER NOT EXISTS { ?this a msf:EmissionFlow } }""" ] ;
+    sh:property [ sh:path msf:hasDestination ; sh:minCount 1 ; sh:severity sh:Info ;
+                  sh:message "Empfehlung: Reststoffstrom sollte einen FLW-Verbleib angeben." ] .
+
+########################################################################
+# F) ROLLEN — relativ zum System bzw. Schritt, in dem die Rolle realisiert ist
+#    Export relativ zu X: Quelle liegt in X (has occurrent part*), Ziel nicht.
+########################################################################
+
+msf:RoleCoherenceMainShape a sh:NodeShape ;
+    sh:targetClass msf:MainProductRole ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Rollen-Inkohärenz: Hauptproduktrolle, aber Export über Reststoffstrom {?value}." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:roleRealizedIn ?sys . ?portion msf:bearsRole $this .
+              ?value msf:transfersPortion ?portion ; a msf:ResidualFlow ; msf:originatesFrom ?n1 .
+              ?sys obo:BFO_0000117* ?n1 .
+              FILTER NOT EXISTS { ?value msf:entersInto ?n2 . ?sys obo:BFO_0000117* ?n2 } }
+        """ ] .
+
+msf:RoleCoherenceResidualShape a sh:NodeShape ;
+    sh:target [ a sh:SPARQLTarget ; sh:prefixes msf:_prefixes ;
+        sh:select """SELECT ?this WHERE { { ?this a msf:ByProductRole } UNION { ?this a msf:ResidualRole } }""" ] ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Rollen-Inkohärenz: Neben-/Reststoffrolle, aber Export über Hauptstrom {?value}." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this msf:roleRealizedIn ?sys . ?portion msf:bearsRole $this .
+              ?value msf:transfersPortion ?portion ; a msf:MainFlow ; msf:originatesFrom ?n1 .
+              ?sys obo:BFO_0000117* ?n1 .
+              FILTER NOT EXISTS { ?value msf:entersInto ?n2 . ?sys obo:BFO_0000117* ?n2 } }
+        """ ] .
+
+# Empfehlung: Hauptprodukt über derivedFrom* auf einen Import in dasselbe System zurückführbar.
+msf:RoleTraceabilityMainShape a sh:NodeShape ;
+    sh:targetClass msf:MainProductRole ;
+    sh:severity sh:Info ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Empfehlung: Hauptprodukt ist über derivedFrom* nicht auf einen Import zurückführbar." ;
+        sh:select """
+            SELECT $this WHERE {
+              ?portion msf:bearsRole $this . $this msf:roleRealizedIn ?sys .
+              FILTER NOT EXISTS {
+                ?portion msf:derivedFrom* ?anc .
+                ?imp msf:transfersPortion ?anc ; msf:entersInto ?n2 . ?sys obo:BFO_0000117* ?n2 .
+                FILTER NOT EXISTS { ?imp msf:originatesFrom ?n1 . ?sys obo:BFO_0000117* ?n1 } } }
+        """ ] .
+
+msf:MaterialRoleShape a sh:NodeShape ;
+    sh:targetClass msf:MaterialRole ;
+    sh:severity sh:Violation ;
+    sh:property [ sh:path msf:roleRealizedIn ; sh:minCount 1 ;
+                  sh:message "Eine Materialrolle muss in einem Prozess/System realisiert werden." ] .
+
+# Zugewiesene Topologieklasse relativ zu dem System, das den Strom unmittelbar als Teil hat.
+msf:TopologyShape a sh:NodeShape ;
+    sh:targetClass msf:MaterialFlow ;
+    sh:severity sh:Violation ;
+    sh:sparql [ sh:prefixes msf:_prefixes ;
+        sh:message "Topologieklasse widerspricht der Grenze von System {?value}." ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              ?value obo:BFO_0000117 $this .
+              BIND( EXISTS { $this msf:originatesFrom ?a . ?value obo:BFO_0000117+ ?a } AS ?srcIn )
+              BIND( EXISTS { $this msf:entersInto ?b . ?value obo:BFO_0000117+ ?b } AS ?tgtIn )
+              FILTER( (EXISTS { $this a msf:ImportFlow }   && !(?tgtIn && !?srcIn)) ||
+                      (EXISTS { $this a msf:ExportFlow }   && !(?srcIn && !?tgtIn)) ||
+                      (EXISTS { $this a msf:InternalFlow } && !(?srcIn && ?tgtIn)) ) }
+        """ ] .

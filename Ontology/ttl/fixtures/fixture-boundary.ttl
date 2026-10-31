@@ -1,0 +1,35 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix ex:   <https://example.org/agrifoodloop/fixtures/boundary#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+
+########################################################################
+# P8 — Grenzwertfixture: zwei Ein-Schritt-Systeme ohne Nebenwirkungen.
+#   X prüft (M) mit τ = 0,010 kg, Y prüft (S) mit τ_s = 0,001 kg.
+#   Der Harness verschiebt einen Ausgang um τ−ε, τ und τ+ε (ε = 10 % von τ).
+#   Zusammensetzung unvollständig (nur Wasser), daher nur Obergrenze der Summe.
+########################################################################
+
+ex:bsys a msf:ProductionSystem ; rdfs:label "Grenzwertsystem"@de ;
+    obo:BFO_0000117 ex:X , ex:Fin , ex:Fout , ex:Y , ex:Gin , ex:Gout .
+
+ex:X a msf:TransformationStep ; msf:balanceToleranceKg "0.010"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:pin ; msf:stepProduces ex:pout .
+ex:pin  a msf:BulkPortion ; msf:massKg "100.000"^^xsd:decimal .
+ex:pout a msf:BulkPortion ; msf:massKg "100.000"^^xsd:decimal ; msf:derivedFrom ex:pin .
+ex:Fin  a msf:ImportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:pin ; msf:entersInto ex:X ;
+    msf:massKg "100.000"^^xsd:decimal .
+ex:Fout a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:pout ; msf:originatesFrom ex:X ;
+    msf:massKg "100.000"^^xsd:decimal .
+
+ex:Y a msf:TransformationStep ; msf:balanceToleranceKg "0.010"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:qin ; msf:stepProduces ex:qout .
+ex:qin  a msf:BulkPortion ; msf:massKg "100.000"^^xsd:decimal ; msf:hasSubstanceContent ex:qin_w .
+ex:qout a msf:BulkPortion ; msf:massKg "100.000"^^xsd:decimal ; msf:derivedFrom ex:qin ; msf:hasSubstanceContent ex:qout_w .
+ex:qin_w  a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "50.0000"^^xsd:decimal .
+ex:qout_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "50.0000"^^xsd:decimal .
+ex:Gin  a msf:ImportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:qin ; msf:entersInto ex:Y ;
+    msf:massKg "100.000"^^xsd:decimal ; msf:hasSubstanceContent ex:qin_w .
+ex:Gout a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPortion ex:qout ; msf:originatesFrom ex:Y ;
+    msf:massKg "100.000"^^xsd:decimal ; msf:hasSubstanceContent ex:qout_w .

@@ -1,0 +1,43 @@
+id	group	edit	expected	observed	match	status	conforms_strict	conforms_allow_warnings	results	v0.4.1_observed	v0.4.1_status
+P1	positive	apple juice line, as published	-	-	True	accepted	True	True			
+P2	positive	microalgae PBR, as published	I=ReactiveExclusion	I=ReactiveExclusion	True	accepted	False	True	ReactiveExclusion@pbr		
+P3	positive	two delivery lots with different dry-matter contents	-	-	True	accepted	True	True			
+P4	positive	split into two pressings, merged again	-	-	True	accepted	True	True			
+P5	positive	storage with opening stock and stock change +20 kg	-	-	True	accepted	True	True		V=SubstanceBalance [SubstanceBalance@T]	violated
+P6	positive	water, dry matter and nitrogen contained in dry matter	-	-	True	accepted	True	True		V=SubstanceSum [SubstanceSum@p_apples, SubstanceSum@p_juicePasteurised, SubstanceSum@p_juiceRaw, SubstanceSum@p_pomace]	violated
+P7	positive	pomace: by-product of juice line, feedstock of pectin line	-	-	True	accepted	True	True			
+P8	positive	boundary fixture, unperturbed	-	-	True	accepted	True	True			
+N1	balance	flow F1a mass 750 -> 712 kg	V=FlowCoupling,MassBalance	V=FlowCoupling,MassBalance	True	violated	False	False	FlowCoupling@F1a_toTank, MassBalance@S1_pressing, MassBalance@tank_juice		
+N2	balance	raw juice water 660 -> 680, dry matter 90 -> 70 kg	V=SubstanceBalance,TransferCoefficientConsistency	V=SubstanceBalance,TransferCoefficientConsistency	True	violated	False	False	SubstanceBalance@S1_pressing, SubstanceBalance@S2_pasteurisation, TransferCoefficientConsistency@S1_pressing, TransferCoefficientConsistency@S2_pasteurisation		
+N5	data	pomace flow F2 without mass	V=MaterialFlow; W=MassBalanceData	V=MaterialFlow; W=MassBalanceData	True	violated	False	False	MassBalanceData@S1_pressing, MaterialFlow@F2_pomace	V=MassBalance,MaterialFlow [MassBalance@S1_pressing, MaterialFlow@F2_pomace]	violated
+N5b	data	masses missing on both sides of the tank	V=MaterialFlow; W=MassBalanceData	V=MaterialFlow; W=MassBalanceData	True	violated	False	False	MassBalanceData@S1_pressing, MassBalanceData@S2_pasteurisation, MassBalanceData@tank_juice, MaterialFlow@F1a_toTank, MaterialFlow@F1b_toS2	V=MassBalance,MaterialFlow [MassBalance@S1_pressing, MassBalance@S2_pasteurisation, MaterialFlow@F1a_toTank, MaterialFlow@F1b_toS2]	violated
+N5c	data	pomace flow F2 without its dry-matter content	W=SubstanceBalanceData	W=SubstanceBalanceData	True	insufficient data	False	True	SubstanceBalanceData@S1_pressing		
+N13	balance	tank stock change 0 -> 30 kg, no stock portions	V=MassBalance; W=SubstanceBalanceData	V=MassBalance; W=SubstanceBalanceData	True	violated	False	False	MassBalance@tank_juice, SubstanceBalanceData@tank_juice		
+N14	balance	PBR retyped from ReactiveStep to TransformationStep	V=SubstanceBalance; W=TransferCoefficientCoverage	V=SubstanceBalance; W=TransferCoefficientCoverage	True	violated	False	False	SubstanceBalance@pbr, TransferCoefficientCoverage@pbr		
+N15	balance	PBR oxygen export 100 -> 60 kg (flow only)	V=FlowCoupling,MassBalance; I=ReactiveExclusion	V=FlowCoupling,MassBalance; I=ReactiveExclusion	True	violated	False	False	FlowCoupling@F_o2, MassBalance@pbr, ReactiveExclusion@pbr		
+C16	control	extra 5 kg leaving a MaterialSource (boundary nodes are not balanced)	I=ReactiveExclusion	I=ReactiveExclusion	True	accepted	False	True	ReactiveExclusion@pbr		
+N3	coefficients	dry-matter coefficients at S1 sum to 0.8333	V=TransferCoefficientConsistency,TransferCoefficientSum	V=TransferCoefficientConsistency,TransferCoefficientSum	True	violated	False	False	TransferCoefficientConsistency@S1_pressing, TransferCoefficientSum@S1_pressing		
+N3b	coefficients	dry-matter coefficients 0.5/0.5: sum one, outputs 90/60 kg	V=TransferCoefficientConsistency	V=TransferCoefficientConsistency	True	violated	False	False	TransferCoefficientConsistency@S1_pressing	- [-]	accepted
+N7	coefficients	coefficient without target flow	V=TransferCoefficient; W=TransferCoefficientCoverage	V=TransferCoefficient; W=TransferCoefficientCoverage	True	violated	False	False	TransferCoefficient@tc_water_juice, TransferCoefficientCoverage@S1_pressing		
+N7b	coefficients	S2 without dry-matter coefficients	W=TransferCoefficientCoverage	W=TransferCoefficientCoverage	True	insufficient data	False	True	TransferCoefficientCoverage@S2_pasteurisation	- [-]	accepted
+N17	coupling	product flow F3 transfers the raw juice instead of the pasteurised batch	V=FlowCoupling,StepCoupling	V=FlowCoupling,StepCoupling	True	violated	False	False	FlowCoupling@F3_juice, StepCoupling@S2_pasteurisation		
+N18	coupling	pomace derived from raw juice (no node witnesses it)	V=Genealogy	V=Genealogy	True	violated	False	False	Genealogy@p_pomace		
+N19	coupling	apples derived from the finished juice (cycle)	V=Genealogy	V=Genealogy	True	violated	False	False	Genealogy@p_apples, Genealogy@p_juicePasteurised, Genealogy@p_juiceRaw		
+N11	coupling	genealogy link raw juice -> apples removed	I=RoleTraceabilityMain	I=RoleTraceabilityMain	True	accepted	False	True	RoleTraceabilityMain@role_juiceRaw_main, RoleTraceabilityMain@role_saft		
+N4	composition	apple dry matter 150 -> 400 kg	V=MassFraction,SubstanceBalance,SubstanceSum,TransferCoefficientConsistency	V=MassFraction,SubstanceBalance,SubstanceSum,TransferCoefficientConsistency	True	violated	False	False	MassFraction@sc_apples_dm, SubstanceBalance@S1_pressing, SubstanceSum@p_apples, TransferCoefficientConsistency@S1_pressing		
+N6	composition	water mass fraction 0.85 -> 1.4	V=MassFraction,SubstanceContent	V=MassFraction,SubstanceContent	True	violated	False	False	MassFraction@sc_apples_water, SubstanceContent@sc_apples_water		
+N6b	composition	mass fraction without basis	V=MassFraction	V=MassFraction	True	violated	False	False	MassFraction@sc_apples_water		
+N21	composition	pomace nitrogen 0.36 -> 70 kg (exceeds dry matter)	V=NestedContent,SubstanceBalance,TransferCoefficientConsistency	V=NestedContent,SubstanceBalance,TransferCoefficientConsistency	True	violated	False	False	NestedContent@p_pomace, SubstanceBalance@S1_pressing, TransferCoefficientConsistency@S1_pressing		
+N22	storage	stock change 20 -> 25 kg against stock portions	V=MassBalance,Stock	V=MassBalance,Stock	True	violated	False	False	MassBalance@T, Stock@T		
+N23	storage	closing stock dry matter 10.5 -> 12.5 kg (mass kept)	V=SubstanceBalance	V=SubstanceBalance	True	violated	False	False	SubstanceBalance@T		
+N8	roles	residual flow without FLW destination	I=ResidualDestination	I=ResidualDestination	True	accepted	False	True	ResidualDestination@F2_pomace		
+N9	roles	pomace role by-product -> main product	V=RoleCoherenceMain	V=RoleCoherenceMain	True	violated	False	False	RoleCoherenceMain@role_pomace		
+N10	roles	juice role main product -> residual	V=RoleCoherenceResidual	V=RoleCoherenceResidual	True	violated	False	False	RoleCoherenceResidual@role_saft		
+N12	roles	role without roleRealizedIn	V=MaterialRole	V=MaterialRole	True	violated	False	False	MaterialRole@role_pomace		
+N24	roles	F2 (export of the juice line) also asserted part of the pectin line	V=Topology	V=Topology	True	violated	False	False	Topology@F2_pomace		
+B1	boundary	mass deviation 0.009 kg at tau = 0.010 kg	-	-	True	accepted	True	True			
+B2	boundary	mass deviation 0.010 kg at tau = 0.010 kg	-	-	True	accepted	True	True			
+B3	boundary	mass deviation 0.011 kg at tau = 0.010 kg	V=MassBalance	V=MassBalance	True	violated	False	False	MassBalance@X		
+B4	boundary	water deviation 0.0009 kg at tau_s = 0.001 kg	-	-	True	accepted	True	True			
+B5	boundary	water deviation 0.0010 kg at tau_s = 0.001 kg	-	-	True	accepted	True	True			
+B6	boundary	water deviation 0.0011 kg at tau_s = 0.001 kg	V=SubstanceBalance	V=SubstanceBalance	True	violated	False	False	SubstanceBalance@Y		

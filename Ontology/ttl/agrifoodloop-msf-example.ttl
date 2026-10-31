@@ -1,0 +1,140 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix ex:   <https://example.org/agrifoodloop/apfelsaft#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix obo:  <http://purl.obolibrary.org/obo/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+
+########################################################################
+# Beispiel Apfelsaft (v0.5.0) — hypothetisches, didaktisches Testszenario
+#   S1 Pressen -> [Rohsafttank: Storage] -> S2 Pasteurisieren
+#   Hauptstrom Saft; Reststoffströme Trester (Koppelprodukt) und
+#   Wasserdampf (Emission). Stoffe: Wasser, Trockenmasse (msf:water, msf:dryMatter).
+#   Gerundete, plausibilisierte Werte: Äpfel 15 % TM, Saft 12 % TM, Trester 24 % TM.
+#   Die Transferkoeffizienten sind aus den deklarierten Gehalten abgeleitet und auf
+#   8 Nachkommastellen gespeichert; die Prüfung Koeffizient <-> Ausgangsmenge ist
+#   hier eine interne Konsistenzprüfung, kein unabhängiger physikalischer Nachweis.
+########################################################################
+
+# --- Materialarten (Referenz auf FoodOn; IRIs illustrativ, vor Produktion verifizieren) ---
+ex:apple       a owl:NamedIndividual ; skos:prefLabel "Apfel (ganz)"@de ; rdfs:seeAlso <http://purl.obolibrary.org/obo/FOODON_00002473> .
+ex:appleJuice  a owl:NamedIndividual ; skos:prefLabel "Apfelsaft"@de ; rdfs:seeAlso <http://purl.obolibrary.org/obo/FOODON_00001059> .
+ex:applePomace a owl:NamedIndividual ; skos:prefLabel "Apfeltrester"@de .
+
+# --- Produktionssystem ---
+ex:appleJuiceLine a msf:ProductionSystem ; rdfs:label "Apfelsaftlinie"@de ;
+    obo:BFO_0000117 ex:S1_pressing , ex:S2_pasteurisation , ex:tank_juice ,
+                    ex:F0_apples , ex:F1a_toTank , ex:F1b_toS2 , ex:F2_pomace , ex:F3_juice , ex:F4_vapour .
+
+# --- Prozessknoten (Toleranzen im Graphen deklariert) ---
+ex:S1_pressing a msf:SeparationStep ; rdfs:label "S1 Pressen"@de ;
+    obo:BFO_0000063 ex:S2_pasteurisation ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:p_apples ; msf:stepProduces ex:p_juiceRaw , ex:p_pomace ;
+    msf:hasTransferCoefficient ex:tc_water_juice , ex:tc_water_pomace , ex:tc_dm_juice , ex:tc_dm_pomace .
+
+ex:tank_juice a msf:Storage ; rdfs:label "Rohsafttank"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:storesPortion ex:p_juiceRaw ; msf:stockChangeKg "0"^^xsd:decimal .
+
+ex:S2_pasteurisation a msf:TransformationStep ; rdfs:label "S2 Pasteurisieren"@de ;
+    msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
+    msf:stepConsumes ex:p_juiceRaw ; msf:stepProduces ex:p_juicePasteurised , ex:p_vapour ;
+    msf:hasTransferCoefficient ex:tc2_water_juice , ex:tc2_water_vapour , ex:tc2_dm_juice , ex:tc2_dm_vapour .
+
+# --- Portionen ---
+ex:p_apples a msf:Batch ; rdfs:label "Charge Äpfel"@de ;
+    msf:lotIdentifier "APP-2026-0007" ; msf:massKg "1000"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasMaterialType ex:apple ;
+    msf:hasMass ex:m_apples ; msf:hasQuality ex:q_apples_state ;
+    msf:hasSubstanceContent ex:sc_apples_water , ex:sc_apples_dm ;
+    msf:bearsRole ex:role_apples_feed .
+ex:m_apples a msf:Mass ; qudt:hasQuantityValue [ a qudt:QuantityValue ;
+    qudt:numericValue "1000"^^xsd:double ; qudt:unit unit:KiloGM ; qudt:hasQuantityKind quantitykind:Mass ] .
+ex:q_apples_state a msf:SolidState .
+ex:sc_apples_water a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "850"^^xsd:decimal ;
+    msf:massFraction "0.85"^^xsd:decimal ; msf:fractionBasis msf:FreshMassBasis .
+ex:sc_apples_dm    a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "150"^^xsd:decimal ;
+    msf:massFraction "0.15"^^xsd:decimal ; msf:fractionBasis msf:FreshMassBasis .
+
+ex:p_juiceRaw a msf:Batch ; rdfs:label "Charge Rohsaft"@de ;
+    msf:lotIdentifier "JUC-2026-0007" ; msf:massKg "750"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasMaterialType ex:appleJuice ; msf:derivedFrom ex:p_apples ;
+    msf:hasQuality ex:q_juiceRaw_state ;
+    msf:hasSubstanceContent ex:sc_juiceRaw_water , ex:sc_juiceRaw_dm ;
+    msf:bearsRole ex:role_juiceRaw_main , ex:role_juiceRaw_feed .
+ex:q_juiceRaw_state a msf:LiquidState .
+ex:sc_juiceRaw_water a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "660"^^xsd:decimal .
+ex:sc_juiceRaw_dm    a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "90"^^xsd:decimal .
+
+ex:p_pomace a msf:Batch ; rdfs:label "Charge Trester"@de ;
+    msf:lotIdentifier "POM-2026-0007" ; msf:massKg "250"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasMaterialType ex:applePomace ; msf:derivedFrom ex:p_apples ;
+    msf:hasSubstanceContent ex:sc_pomace_water , ex:sc_pomace_dm ;
+    msf:bearsRole ex:role_pomace .
+ex:sc_pomace_water a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "190"^^xsd:decimal .
+ex:sc_pomace_dm    a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "60"^^xsd:decimal .
+
+ex:p_juicePasteurised a msf:Batch ; rdfs:label "Charge Saft pasteurisiert"@de ;
+    msf:lotIdentifier "JUP-2026-0007" ; msf:massKg "748"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasMaterialType ex:appleJuice ; msf:derivedFrom ex:p_juiceRaw ;
+    msf:hasQuality ex:q_jp_state , ex:q_jp_temp ;
+    msf:hasSubstanceContent ex:sc_jp_water , ex:sc_jp_dm ;
+    msf:bearsRole ex:role_saft .
+ex:q_jp_state a msf:LiquidState .
+ex:q_jp_temp  a msf:Temperature ; qudt:hasQuantityValue [ a qudt:QuantityValue ;
+    qudt:numericValue "72"^^xsd:double ; qudt:unit unit:DEG_C ; qudt:hasQuantityKind quantitykind:Temperature ] .
+ex:sc_jp_water a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "658"^^xsd:decimal .
+ex:sc_jp_dm    a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "90"^^xsd:decimal .
+
+ex:p_vapour a msf:BulkPortion ; rdfs:label "Wasserdampf"@de ;
+    msf:massKg "2"^^xsd:decimal ; msf:compositionComplete true ;
+    msf:hasMaterialType msf:water ; msf:derivedFrom ex:p_juiceRaw ;
+    msf:hasQuality ex:q_vapour_state ; msf:hasSubstanceContent ex:sc_vapour_water , ex:sc_vapour_dm .
+ex:q_vapour_state a msf:GaseousState .
+ex:sc_vapour_water a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "2"^^xsd:decimal .
+ex:sc_vapour_dm    a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "0"^^xsd:decimal .
+
+# --- Stoffströme ---
+ex:F0_apples a msf:ImportFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "F0 Import Äpfel"@de ;
+    msf:transfersPortion ex:p_apples ; msf:entersInto ex:S1_pressing ; msf:massKg "1000"^^xsd:decimal ;
+    msf:hasSubstanceContent ex:sc_apples_water , ex:sc_apples_dm .
+ex:F1a_toTank a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "F1a Rohsaft -> Tank"@de ;
+    msf:transfersPortion ex:p_juiceRaw ; msf:originatesFrom ex:S1_pressing ; msf:entersInto ex:tank_juice ;
+    msf:massKg "750"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_juiceRaw_water , ex:sc_juiceRaw_dm .
+ex:F1b_toS2 a msf:InternalFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "F1b Rohsaft -> S2"@de ;
+    msf:transfersPortion ex:p_juiceRaw ; msf:originatesFrom ex:tank_juice ; msf:entersInto ex:S2_pasteurisation ;
+    msf:massKg "750"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_juiceRaw_water , ex:sc_juiceRaw_dm .
+ex:F2_pomace a msf:ExportFlow , msf:CoProductFlow , msf:ProductFlow ; rdfs:label "F2 Trester"@de ;
+    msf:transfersPortion ex:p_pomace ; msf:originatesFrom ex:S1_pressing ; msf:massKg "250"^^xsd:decimal ;
+    msf:hasSubstanceContent ex:sc_pomace_water , ex:sc_pomace_dm ; msf:hasDestination msf:AnimalFeed .
+ex:F3_juice a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; rdfs:label "F3 Saft (Produkt)"@de ;
+    msf:transfersPortion ex:p_juicePasteurised ; msf:originatesFrom ex:S2_pasteurisation ; msf:massKg "748"^^xsd:decimal ;
+    msf:hasSubstanceContent ex:sc_jp_water , ex:sc_jp_dm .
+ex:F4_vapour a msf:ExportFlow , msf:EmissionFlow ; rdfs:label "F4 Verdunstung"@de ;
+    msf:transfersPortion ex:p_vapour ; msf:originatesFrom ex:S2_pasteurisation ; msf:massKg "2"^^xsd:decimal ;
+    msf:hasSubstanceContent ex:sc_vapour_water , ex:sc_vapour_dm .
+
+# --- Transferkoeffizienten (aus den Gehalten abgeleitet, 8 Nachkommastellen) ---
+ex:tc_water_juice  a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:F1a_toTank ; msf:coefficientValue "0.77647059"^^xsd:decimal .
+ex:tc_water_pomace a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:F2_pomace  ; msf:coefficientValue "0.22352941"^^xsd:decimal .
+ex:tc_dm_juice     a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:F1a_toTank ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tc_dm_pomace    a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:F2_pomace  ; msf:coefficientValue "0.4"^^xsd:decimal .
+ex:tc2_water_juice  a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:F3_juice  ; msf:coefficientValue "0.99696970"^^xsd:decimal .
+ex:tc2_water_vapour a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:F4_vapour ; msf:coefficientValue "0.00303030"^^xsd:decimal .
+ex:tc2_dm_juice     a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:F3_juice  ; msf:coefficientValue "1.0"^^xsd:decimal .
+ex:tc2_dm_vapour    a msf:TransferCoefficient ; msf:ofSubstance msf:dryMatter ; msf:tcTargetFlow ex:F4_vapour ; msf:coefficientValue "0.0"^^xsd:decimal .
+
+# --- Rollen: Eingangs-/Zwischen-/Rand-Rollen ---
+ex:role_apples_feed  a msf:PrimaryFeedstockRole ; rdfs:label "Hauptrohstoff Äpfel"@de ; msf:roleRealizedIn ex:S1_pressing .
+ex:role_juiceRaw_main a msf:MainProductRole      ; rdfs:label "Hauptausgang Rohsaft (S1)"@de ; msf:roleRealizedIn ex:S1_pressing .
+ex:role_juiceRaw_feed a msf:PrimaryFeedstockRole ; rdfs:label "Haupteinsatz Rohsaft (S2)"@de ; msf:roleRealizedIn ex:S2_pasteurisation .
+ex:role_saft    a msf:MainProductRole ; rdfs:label "Hauptprodukt Saft"@de       ; msf:roleRealizedIn ex:appleJuiceLine .
+ex:role_pomace  a msf:ByProductRole   ; rdfs:label "Nebenprodukt Trester"@de     ; msf:roleRealizedIn ex:appleJuiceLine .
+ex:role_dampf_x a msf:ResidualRole    ; rdfs:label "Reststoff Wasserdampf"@de    ; msf:roleRealizedIn ex:appleJuiceLine .
+ex:p_vapour msf:bearsRole ex:role_dampf_x .

@@ -1,0 +1,11 @@
+Full-import configuration (sha256 of the downloaded files):
+   af81eb7144c3d3db  bfo-core.owl
+   3c8e219fddd6f772  ro-core.owl
+   7d203989f67b38bc  prov-o.ttl
+   c70b0d1c843c0047  sosa.ttl
+   TBox + full imports: consistent, no unsatisfiable classes
+   TBox + full imports + apple juice: consistent, no unsatisfiable classes
+   TBox + full imports + microalgae PBR: consistent, no unsatisfiable classes
+Cross-category error (an individual typed PortionOfMatter and MaterialFlow):
+   with MIREOT stubs only: consistent, no unsatisfiable classes
+   with full imports: REJECTED: inconsistent

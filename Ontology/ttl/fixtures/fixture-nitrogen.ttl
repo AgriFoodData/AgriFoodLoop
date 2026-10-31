@@ -1,0 +1,31 @@
+@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix ex:   <https://example.org/agrifoodloop/apfelsaft#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+########################################################################
+# P6 — Ergänzung zum Apfelsaft-Beispiel: Stickstoff als überlappender Analyt
+#   Stickstoff ist in der Trockenmasse enthalten (msf:nitrogen msf:containedInSubstance
+#   msf:dryMatter). Äpfel: 850 kg Wasser + 150 kg TM = 1000 kg, darin 0,6 kg N
+#   (0,4 % der TM, Bezugsbasis Trockenmasse). Erwartet: kein Summenverstoß.
+########################################################################
+
+ex:sc_apples_n   a msf:SubstanceContent ; msf:ofSubstance msf:nitrogen ; msf:massKg "0.6"^^xsd:decimal ;
+    msf:massFraction "0.004"^^xsd:decimal ; msf:fractionBasis msf:DryMassBasis .
+ex:sc_juiceRaw_n a msf:SubstanceContent ; msf:ofSubstance msf:nitrogen ; msf:massKg "0.24"^^xsd:decimal .
+ex:sc_pomace_n   a msf:SubstanceContent ; msf:ofSubstance msf:nitrogen ; msf:massKg "0.36"^^xsd:decimal .
+ex:sc_jp_n       a msf:SubstanceContent ; msf:ofSubstance msf:nitrogen ; msf:massKg "0.24"^^xsd:decimal .
+ex:sc_vapour_n   a msf:SubstanceContent ; msf:ofSubstance msf:nitrogen ; msf:massKg "0"^^xsd:decimal .
+
+ex:p_apples          msf:hasSubstanceContent ex:sc_apples_n .   ex:F0_apples msf:hasSubstanceContent ex:sc_apples_n .
+ex:p_juiceRaw        msf:hasSubstanceContent ex:sc_juiceRaw_n . ex:F1a_toTank msf:hasSubstanceContent ex:sc_juiceRaw_n .
+ex:F1b_toS2          msf:hasSubstanceContent ex:sc_juiceRaw_n .
+ex:p_pomace          msf:hasSubstanceContent ex:sc_pomace_n .   ex:F2_pomace msf:hasSubstanceContent ex:sc_pomace_n .
+ex:p_juicePasteurised msf:hasSubstanceContent ex:sc_jp_n .      ex:F3_juice msf:hasSubstanceContent ex:sc_jp_n .
+ex:p_vapour          msf:hasSubstanceContent ex:sc_vapour_n .   ex:F4_vapour msf:hasSubstanceContent ex:sc_vapour_n .
+
+ex:S1_pressing msf:hasTransferCoefficient ex:tc_n_juice , ex:tc_n_pomace .
+ex:S2_pasteurisation msf:hasTransferCoefficient ex:tc2_n_juice , ex:tc2_n_vapour .
+ex:tc_n_juice   a msf:TransferCoefficient ; msf:ofSubstance msf:nitrogen ; msf:tcTargetFlow ex:F1a_toTank ; msf:coefficientValue "0.4"^^xsd:decimal .
+ex:tc_n_pomace  a msf:TransferCoefficient ; msf:ofSubstance msf:nitrogen ; msf:tcTargetFlow ex:F2_pomace  ; msf:coefficientValue "0.6"^^xsd:decimal .
+ex:tc2_n_juice  a msf:TransferCoefficient ; msf:ofSubstance msf:nitrogen ; msf:tcTargetFlow ex:F3_juice   ; msf:coefficientValue "1.0"^^xsd:decimal .
+ex:tc2_n_vapour a msf:TransferCoefficient ; msf:ofSubstance msf:nitrogen ; msf:tcTargetFlow ex:F4_vapour  ; msf:coefficientValue "0.0"^^xsd:decimal .
