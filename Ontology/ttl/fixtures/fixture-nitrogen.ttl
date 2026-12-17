@@ -1,4 +1,4 @@
-@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix msf:  <https://agrifooddata.github.io/AgriFoodLoop/msf#> .
 @prefix ex:   <https://example.org/agrifoodloop/apfelsaft#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 

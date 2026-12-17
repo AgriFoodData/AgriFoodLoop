@@ -12,7 +12,7 @@ fetch http://purl.obolibrary.org/obo/ro/releases/2026-09-04/core.owl ro-core.owl
 fetch http://www.w3.org/ns/prov-o-20130430 prov-o.ttl
 fetch https://www.w3.org/ns/sosa/ sosa.ttl
 IMP=(--input "$D/bfo-core.owl" --input "$D/ro-core.owl" --input "$D/prov-o.ttl" --input "$D/sosa.ttl")
-printf '@prefix msf: <https://w3id.org/agrifoodloop/msf#> .\n<urn:x#p> a msf:PortionOfMatter , msf:MaterialFlow .\n' > "$D/clash.ttl"
+printf '@prefix msf: <https://agrifooddata.github.io/AgriFoodLoop/msf#> .\n<urn:x#p> a msf:PortionOfMatter , msf:MaterialFlow .\n' > "$D/clash.ttl"
 {
   echo "Full-import configuration (sha256 of the downloaded files):"
   for f in bfo-core.owl ro-core.owl prov-o.ttl sosa.ttl; do echo "   $(shasum -a 256 "$D/$f" | cut -c1-16)  $f"; done

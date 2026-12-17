@@ -10,14 +10,14 @@ from decimal import Decimal
 from rdflib import Graph, Namespace
 from attribution import attribute, content
 
-MSF = Namespace("https://w3id.org/agrifoodloop/msf#")
+MSF = Namespace("https://agrifooddata.github.io/AgriFoodLoop/msf#")
 def G(*f):
     g = Graph()
     for x in ("ttl/agrifoodloop-msf.ttl",) + f: g.parse(x)
     return g
 apple = G("ttl/agrifoodloop-msf-example.ttl")
 algae = G("ttl/agrifoodloop-msf-example-algae.ttl")
-P = ("PREFIX msf: <https://w3id.org/agrifoodloop/msf#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
+P = ("PREFIX msf: <https://agrifooddata.github.io/AgriFoodLoop/msf#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
      "PREFIX obo: <http://purl.obolibrary.org/obo/>\n")
 def s(x): return str(x).split('#')[-1] if x is not None else "-"
 def num(x): return format(Decimal(str(x)).normalize(), "f") if x is not None else "-"

@@ -1,7 +1,7 @@
 # AFL-MSF ontology
 
 AFL-MSF is the material and substance flow ontology of the AgriFoodLoop project
-(namespace `https://w3id.org/agrifoodloop/msf#`, prefix `msf:`). It represents flow-level
+(namespace `https://agrifooddata.github.io/AgriFoodLoop/msf#`, prefix `msf:`). It represents flow-level
 balances and batch genealogy over the same material portions and checks mass and substance
 conservation with SHACL. This folder holds version 0.5.0 with examples, test cases, the
 validation harness and the results of its reference run.
@@ -15,7 +15,7 @@ validation harness and the results of its reference run.
 | `ttl/agrifoodloop-msf-example.ttl` | hypothetical apple juice line |
 | `ttl/agrifoodloop-msf-example-algae.ttl` | microalgae photobioreactor |
 | `ttl/fixtures/` | six small test cases: two lots, split and merge, storage with stock, nitrogen within dry matter, the pomace in two systems, tolerance boundaries |
-| `ttl/v0.4.1/` | previous version 0.4.1, unchanged, for the profile and shape comparison |
+| `ttl/v0.4.1/` | previous version 0.4.1 for the profile and shape comparison, changed only in its namespace |
 | `run_all.sh` | runs everything below; ROBOT profile check and metrics → `results_robot.txt` |
 | `shacl_tests.py` | 42 tests with expected results fixed in advance → `results_shacl.txt`, `results_shacl.tsv` |
 | `attribution.py` | batch-resolved attribution to source lots → `results_attribution.txt` |

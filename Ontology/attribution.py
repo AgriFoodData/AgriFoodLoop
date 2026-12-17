@@ -19,7 +19,7 @@ from decimal import Decimal
 from rdflib import Graph, Namespace, RDF
 from rdflib.namespace import XSD
 
-MSF = Namespace("https://w3id.org/agrifoodloop/msf#")
+MSF = Namespace("https://agrifooddata.github.io/AgriFoodLoop/msf#")
 ONT = "ttl/agrifoodloop-msf.ttl"
 APPLE = "ttl/agrifoodloop-msf-example.ttl"
 FIX = lambda n: f"ttl/fixtures/fixture-{n}.ttl"

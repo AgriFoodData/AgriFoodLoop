@@ -1,4 +1,4 @@
-@prefix msf:     <https://w3id.org/agrifoodloop/msf#> .
+@prefix msf:     <https://agrifooddata.github.io/AgriFoodLoop/msf#> .
 @prefix owl:     <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
@@ -17,7 +17,7 @@
 # Ontologie-Metadaten
 ########################################################################
 
-<https://w3id.org/agrifoodloop/msf>
+<https://agrifooddata.github.io/AgriFoodLoop/msf>
     a owl:Ontology ;
     dcterms:title "AgriFoodLoop Material & Substance Flow Ontology (AFL-MSF)"@en ;
     dcterms:title "AgriFoodLoop-Ontologie für Stoff- und Materialströme (AFL-MSF)"@de ;
@@ -37,7 +37,7 @@ MoistureContent/pH/StateOfMatter). Massen-/Substanzbilanz und Rollen-Kohärenz w
     dcterms:created "2026-07-09"^^xsd:date ;
     dcterms:modified "2026-07-14"^^xsd:date ;
     vann:preferredNamespacePrefix "msf" ;
-    vann:preferredNamespaceUri "https://w3id.org/agrifoodloop/msf#" ;
+    vann:preferredNamespaceUri "https://agrifooddata.github.io/AgriFoodLoop/msf#" ;
     rdfs:comment "Empfohlene owl:imports in Produktion: BFO 2020, RO, OBI, PROV-O, QUDT, SOSA/SSN, FoodOn, AGRO. Externe Terme hier als MIREOT-Stubs (offline-validierbar)."@de .
 
 ########################################################################

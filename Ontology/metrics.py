@@ -4,7 +4,7 @@ Run from Ontology/:  python metrics.py   -> results_metrics.txt (ROBOT output is
 """
 from rdflib import Graph, RDF, RDFS, OWL, URIRef, Namespace
 from rdflib.collection import Collection
-MSF = Namespace("https://w3id.org/agrifoodloop/msf#")
+MSF = Namespace("https://agrifooddata.github.io/AgriFoodLoop/msf#")
 SH  = Namespace("http://www.w3.org/ns/shacl#")
 out = []
 g = Graph().parse("ttl/agrifoodloop-msf.ttl")

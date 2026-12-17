@@ -15,7 +15,7 @@ import rdflib, pyshacl
 from rdflib import Graph, Namespace, RDF, Literal, XSD
 from pyshacl import validate
 
-MSF = Namespace("https://w3id.org/agrifoodloop/msf#")
+MSF = Namespace("https://agrifooddata.github.io/AgriFoodLoop/msf#")
 SH  = Namespace("http://www.w3.org/ns/shacl#")
 OBO = Namespace("http://purl.obolibrary.org/obo/")
 EXA = Namespace("https://example.org/agrifoodloop/apfelsaft#")

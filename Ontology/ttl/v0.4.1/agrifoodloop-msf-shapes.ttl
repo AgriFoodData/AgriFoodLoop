@@ -1,4 +1,4 @@
-@prefix msf:  <https://w3id.org/agrifoodloop/msf#> .
+@prefix msf:  <https://agrifooddata.github.io/AgriFoodLoop/msf#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -10,7 +10,7 @@
 ########################################################################
 
 msf:_prefixes
-    sh:declare [ sh:prefix "msf"  ; sh:namespace "https://w3id.org/agrifoodloop/msf#"^^xsd:anyURI ] ;
+    sh:declare [ sh:prefix "msf"  ; sh:namespace "https://agrifooddata.github.io/AgriFoodLoop/msf#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "rdf"  ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] ;
     sh:declare [ sh:prefix "obo"  ; sh:namespace "http://purl.obolibrary.org/obo/"^^xsd:anyURI ] ;

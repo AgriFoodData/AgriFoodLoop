@@ -1,9 +1,12 @@
 # AFL-MSF v0.5.0 — changes since v0.4.1
 
-The v0.4.1 files are kept unchanged in `ttl/v0.4.1/`.
+The v0.4.1 files are kept in `ttl/v0.4.1/`, changed only in their namespace.
 
 ## Ontology (`agrifoodloop-msf.ttl`)
 
+- **Namespace:** changed to `https://agrifooddata.github.io/AgriFoodLoop/msf#` (ontology IRI
+  without `#`) in the ontology, shapes, examples, test cases, scripts and the v0.4.1 files.
+  The IRIs are identifiers; they need not resolve.
 - **Authors:** the five authors of the GIL 2027 paper are listed as `dcterms:creator` with
   their ORCID iDs (each with an `rdfs:label`), alongside Bonn Systems GmbH; the former
   `dcterms:contributor` entry is dropped. Annotations only, no logical change.
