@@ -7,14 +7,16 @@ First stable version. Model, shapes, examples and test results are those of 0.5.
 - **Namespace:** `https://agrifooddata.github.io/AgriFoodLoop/msf#` (ontology IRI without
   `#`) in the ontology, shapes, examples, test cases, scripts and the v0.4.1 files, which
   are otherwise unchanged. The IRIs are identifiers; they need not resolve.
-- **Citation:** `CITATION.cff` in the repository root; DOI for all versions
-  10.5281/zenodo.25339508.
+- **Citation:** `CITATION.cff` in the repository root.
+- **English:** every term has an English label and, where it has one, an English definition
+  and comment; German texts remain as translations (`@de`). Shape messages, file comments and
+  the labels in the examples and test cases are in English.
 - **Version:** `owl:versionInfo` 1.0.0; version labels in shapes, examples, scripts and
   results updated.
 
 ## 0.5.0 — changes since 0.4.1
 
-DOI 10.5281/zenodo.25339509. The v0.4.1 files are kept in `ttl/v0.4.1/`.
+The v0.4.1 files are kept in `ttl/v0.4.1/`.
 
 ### Ontology (`agrifoodloop-msf.ttl`)
 

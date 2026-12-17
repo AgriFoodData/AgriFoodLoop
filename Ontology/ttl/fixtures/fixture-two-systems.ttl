@@ -5,28 +5,28 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 
 ########################################################################
-# P7 — Ergänzung zum Apfelsaft-Beispiel: derselbe Trester in zwei Systemen
-#   Saftlinie: Trester trägt die Nebenproduktrolle (Export über F2).
-#   Pektinlinie: derselbe Trester trägt die Einsatzstoffrolle (Import über F2).
-#   Werk: umfasst beide Linien; für das Werk ist F2 ein interner Strom.
-#   Schematische Werte: Pektinprodukt 9 kg TM = 15 % der Trester-TM (Pektingehalt
-#   10-15 % TM, Marcon et al. 2005). Der Harness ersetzt den Verbleib von F2 durch
-#   msf:BioMaterialProcessing (statt msf:AnimalFeed).
+# P7 — addition to the apple juice example: the same pomace in two systems
+#   Juice line: the pomace bears the by-product role (export through F2).
+#   Pectin line: the same pomace bears the feedstock role (import through F2).
+#   Plant: comprises both lines; for the plant, F2 is an internal flow.
+#   Schematic values: pectin product 9 kg DM = 15 % of the pomace DM (pectin content
+#   10-15 % DM, Marcon et al. 2005). The harness replaces the destination of F2 by
+#   msf:BioMaterialProcessing (instead of msf:AnimalFeed).
 ########################################################################
 
-ex:plant a msf:ProductionSystem ; rdfs:label "Werk"@de ;
+ex:plant a msf:ProductionSystem ; rdfs:label "Plant"@en ;
     obo:BFO_0000117 ex:appleJuiceLine , ex:pectinLine .
-ex:pectinLine a msf:ProductionSystem ; rdfs:label "Pektinlinie"@de ;
+ex:pectinLine a msf:ProductionSystem ; rdfs:label "Pectin line"@en ;
     obo:BFO_0000117 ex:PX , ex:G1_pectin , ex:G2_spent .
 
 ex:F2_pomace msf:entersInto ex:PX .
 
-ex:PX a msf:TransformationStep ; rdfs:label "Pektinextraktion"@de ;
+ex:PX a msf:TransformationStep ; rdfs:label "Pectin extraction"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stepConsumes ex:p_pomace ; msf:stepProduces ex:p_pectin , ex:p_spent ;
     msf:hasTransferCoefficient ex:tcX_w_pectin , ex:tcX_w_spent , ex:tcX_d_pectin , ex:tcX_d_spent .
 
-ex:role_pomace_feed a msf:PrimaryFeedstockRole ; rdfs:label "Einsatzstoff Trester (Pektinlinie)"@de ;
+ex:role_pomace_feed a msf:PrimaryFeedstockRole ; rdfs:label "Feedstock pomace (pectin line)"@en ;
     msf:roleRealizedIn ex:pectinLine .
 ex:p_pomace msf:bearsRole ex:role_pomace_feed .
 
@@ -35,7 +35,7 @@ ex:p_pectin a msf:Batch ; msf:lotIdentifier "PEC-2026-0007" ; msf:massKg "10"^^x
 ex:sc_pectin_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "1"^^xsd:decimal .
 ex:sc_pectin_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "9"^^xsd:decimal .
 
-ex:p_spent a msf:BulkPortion ; rdfs:label "Extraktionsrückstand"@de ; msf:massKg "240"^^xsd:decimal ; msf:compositionComplete true ;
+ex:p_spent a msf:BulkPortion ; rdfs:label "Extraction residue"@en ; msf:massKg "240"^^xsd:decimal ; msf:compositionComplete true ;
     msf:derivedFrom ex:p_pomace ; msf:hasSubstanceContent ex:sc_spent_w , ex:sc_spent_d ; msf:bearsRole ex:role_spent .
 ex:sc_spent_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "189"^^xsd:decimal .
 ex:sc_spent_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "51"^^xsd:decimal .
@@ -45,8 +45,8 @@ ex:G1_pectin a msf:ExportFlow , msf:MainFlow , msf:ProductFlow ; msf:transfersPo
 ex:G2_spent a msf:ExportFlow , msf:WasteFlow , msf:ProductFlow ; msf:transfersPortion ex:p_spent ; msf:originatesFrom ex:PX ;
     msf:massKg "240"^^xsd:decimal ; msf:hasSubstanceContent ex:sc_spent_w , ex:sc_spent_d ; msf:hasDestination msf:Composting .
 
-ex:role_pectin_main a msf:MainProductRole ; rdfs:label "Hauptprodukt Pektin"@de ; msf:roleRealizedIn ex:pectinLine .
-ex:role_spent a msf:ResidualRole ; rdfs:label "Reststoff Extraktionsrückstand"@de ; msf:roleRealizedIn ex:pectinLine .
+ex:role_pectin_main a msf:MainProductRole ; rdfs:label "Main product pectin"@en ; msf:roleRealizedIn ex:pectinLine .
+ex:role_spent a msf:ResidualRole ; rdfs:label "Residue extraction residue"@en ; msf:roleRealizedIn ex:pectinLine .
 
 ex:tcX_w_pectin a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:G1_pectin ; msf:coefficientValue "0.00526316"^^xsd:decimal .
 ex:tcX_w_spent  a msf:TransferCoefficient ; msf:ofSubstance msf:water     ; msf:tcTargetFlow ex:G2_spent  ; msf:coefficientValue "0.99473684"^^xsd:decimal .

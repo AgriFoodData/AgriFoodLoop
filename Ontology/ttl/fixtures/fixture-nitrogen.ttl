@@ -3,10 +3,10 @@
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 ########################################################################
-# P6 — Ergänzung zum Apfelsaft-Beispiel: Stickstoff als überlappender Analyt
-#   Stickstoff ist in der Trockenmasse enthalten (msf:nitrogen msf:containedInSubstance
-#   msf:dryMatter). Äpfel: 850 kg Wasser + 150 kg TM = 1000 kg, darin 0,6 kg N
-#   (0,4 % der TM, Bezugsbasis Trockenmasse). Erwartet: kein Summenverstoß.
+# P6 — addition to the apple juice example: nitrogen as an overlapping analyte
+#   Nitrogen is contained in the dry matter (msf:nitrogen msf:containedInSubstance
+#   msf:dryMatter). Apples: 850 kg water + 150 kg DM = 1000 kg, containing 0.6 kg N
+#   (0.4 % of the DM, dry-mass basis). Expected: no sum violation.
 ########################################################################
 
 ex:sc_apples_n   a msf:SubstanceContent ; msf:ofSubstance msf:nitrogen ; msf:massKg "0.6"^^xsd:decimal ;

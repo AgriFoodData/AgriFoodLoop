@@ -1,14 +1,14 @@
 AFL-MSF v1.0.0 SHACL test matrix -- Python 3.13.12, rdflib 7.6.0, pySHACL 0.31.0, inference=rdfs
-  sha256 cbcf172817912ce0  ttl/agrifoodloop-msf.ttl
-  sha256 13b894496b37826c  ttl/agrifoodloop-msf-shapes.ttl
-  sha256 8459170d90c85131  ttl/agrifoodloop-msf-example.ttl
-  sha256 a860bcb60a7b77be  ttl/agrifoodloop-msf-example-algae.ttl
-  sha256 7bd770bb604f0b7a  ttl/fixtures/fixture-two-lots.ttl
-  sha256 c9ab1a7143720af9  ttl/fixtures/fixture-split-merge.ttl
-  sha256 30a9f3a4d5053df1  ttl/fixtures/fixture-storage.ttl
-  sha256 7c735a53e370584e  ttl/fixtures/fixture-nitrogen.ttl
-  sha256 bab4b6e0fce75639  ttl/fixtures/fixture-two-systems.ttl
-  sha256 3d44c24f7df32352  ttl/fixtures/fixture-boundary.ttl
+  sha256 1fe777eabb466478  ttl/agrifoodloop-msf.ttl
+  sha256 f7122d17e683aed1  ttl/agrifoodloop-msf-shapes.ttl
+  sha256 c68828536f9d9f88  ttl/agrifoodloop-msf-example.ttl
+  sha256 97abd8b29366e611  ttl/agrifoodloop-msf-example-algae.ttl
+  sha256 26835bd195182c08  ttl/fixtures/fixture-two-lots.ttl
+  sha256 3a370acf143fc71d  ttl/fixtures/fixture-split-merge.ttl
+  sha256 b0fe5b2b76d7e7ac  ttl/fixtures/fixture-storage.ttl
+  sha256 2c9ea88e9a855264  ttl/fixtures/fixture-nitrogen.ttl
+  sha256 dd2b220534024fe4  ttl/fixtures/fixture-two-systems.ttl
+  sha256 f033ecdad3326ea3  ttl/fixtures/fixture-boundary.ttl
 
 P1   apple juice line, as published                                         OK
      expected -

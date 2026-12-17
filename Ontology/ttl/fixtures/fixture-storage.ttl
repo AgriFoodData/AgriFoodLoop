@@ -5,17 +5,17 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 
 ########################################################################
-# P5 — Lagerung mit Anfangsbestand und Bestandsänderung
-#   Anfangsbestand 50 kg (Los K), Zugang 100 kg (Los J), Abgang 80 kg,
-#   Endbestand 70 kg: Δ = +20 kg, davon 17 kg Wasser und 3 kg Trockenmasse
-#   (alle Portionen 85 % Wasser). Abgang und Endbestand sind aus K und J
-#   abgeleitet; unter idealer Durchmischung trägt K ein Drittel der Trockenmasse.
+# P5 — storage with opening stock and stock change
+#   Opening stock 50 kg (lot K), receipt 100 kg (lot J), issue 80 kg,
+#   closing stock 70 kg: Δ = +20 kg, of which 17 kg water and 3 kg dry matter
+#   (all portions 85 % water). Issue and closing stock are derived from K and J;
+#   under ideal mixing, K contributes one third of the dry matter.
 ########################################################################
 
-ex:sys a msf:ProductionSystem ; rdfs:label "Tanklager"@de ;
+ex:sys a msf:ProductionSystem ; rdfs:label "Tank farm"@en ;
     obo:BFO_0000117 ex:T , ex:FJ , ex:FO .
 
-ex:T a msf:Storage ; rdfs:label "Safttank"@de ;
+ex:T a msf:Storage ; rdfs:label "Juice tank"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stockChangeKg "20"^^xsd:decimal ;
     msf:openingStock ex:K ; msf:closingStock ex:R ; msf:storesPortion ex:J , ex:O .
@@ -35,7 +35,7 @@ ex:O a msf:Batch ; msf:lotIdentifier "JUC-O" ; msf:massKg "80"^^xsd:decimal ; ms
 ex:O_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "68"^^xsd:decimal .
 ex:O_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "12"^^xsd:decimal .
 
-ex:R a msf:BulkPortion ; rdfs:label "Endbestand"@de ; msf:massKg "70"^^xsd:decimal ; msf:compositionComplete true ;
+ex:R a msf:BulkPortion ; rdfs:label "Closing stock"@en ; msf:massKg "70"^^xsd:decimal ; msf:compositionComplete true ;
     msf:derivedFrom ex:K , ex:J ; msf:hasSubstanceContent ex:R_w , ex:R_d .
 ex:R_w a msf:SubstanceContent ; msf:ofSubstance msf:water ; msf:massKg "59.5"^^xsd:decimal .
 ex:R_d a msf:SubstanceContent ; msf:ofSubstance msf:dryMatter ; msf:massKg "10.5"^^xsd:decimal .

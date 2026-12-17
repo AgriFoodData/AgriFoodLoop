@@ -4,7 +4,8 @@ AFL-MSF is the material and substance flow ontology of the AgriFoodLoop project
 (namespace `https://agrifooddata.github.io/AgriFoodLoop/msf#`, prefix `msf:`). It represents flow-level
 balances and batch genealogy over the same material portions and checks mass and substance
 conservation with SHACL. This folder holds version 1.0.0 with examples, test cases, the
-validation harness and the results of its reference run.
+validation harness and the results of its reference run. Labels, definitions and comments are
+in English, with German translations (`@de`).
 
 ## Contents
 

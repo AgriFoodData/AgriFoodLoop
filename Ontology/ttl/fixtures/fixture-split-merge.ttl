@@ -5,30 +5,30 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 
 ########################################################################
-# P4 — Aufteilung und spätere Zusammenführung
-#   Los C (1000 kg, 150 kg TM) wird 60/40 geteilt, getrennt gepresst
-#   (TM-Koeffizient Saft 0,6) und die Säfte werden gemischt (ein Ausgang,
-#   Koeffizient ableitbar). Erwartet: 90 kg TM des Mischsafts aus C,
-#   über zwei Pfade (54 kg + 36 kg).
+# P4 — split and later merge
+#   Lot C (1000 kg, 150 kg DM) is split 60/40, pressed separately
+#   (DM coefficient of the juice 0.6) and the juices are mixed (one output,
+#   coefficient derivable). Expected: 90 kg DM of the mixed juice from C,
+#   via two paths (54 kg + 36 kg).
 ########################################################################
 
-ex:line a msf:ProductionSystem ; rdfs:label "Linie mit Aufteilung"@de ;
+ex:line a msf:ProductionSystem ; rdfs:label "Line with split"@en ;
     obo:BFO_0000117 ex:Ssplit , ex:P1 , ex:P2 , ex:M ,
                     ex:FC , ex:FC1 , ex:FC2 , ex:FJ1 , ex:FJ2 , ex:FQ1 , ex:FQ2 , ex:FF .
 
-ex:Ssplit a msf:SeparationStep ; rdfs:label "Aufteilung"@de ;
+ex:Ssplit a msf:SeparationStep ; rdfs:label "Split"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stepConsumes ex:C ; msf:stepProduces ex:C1 , ex:C2 ;
     msf:hasTransferCoefficient ex:tcS_w1 , ex:tcS_w2 , ex:tcS_d1 , ex:tcS_d2 .
-ex:P1 a msf:SeparationStep ; rdfs:label "Pressen 1"@de ;
+ex:P1 a msf:SeparationStep ; rdfs:label "Pressing 1"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stepConsumes ex:C1 ; msf:stepProduces ex:J1 , ex:Q1 ;
     msf:hasTransferCoefficient ex:tcP1_wj , ex:tcP1_wq , ex:tcP1_dj , ex:tcP1_dq .
-ex:P2 a msf:SeparationStep ; rdfs:label "Pressen 2"@de ;
+ex:P2 a msf:SeparationStep ; rdfs:label "Pressing 2"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stepConsumes ex:C2 ; msf:stepProduces ex:J2 , ex:Q2 ;
     msf:hasTransferCoefficient ex:tcP2_wj , ex:tcP2_wq , ex:tcP2_dj , ex:tcP2_dq .
-ex:M a msf:MixingStep ; rdfs:label "Mischen"@de ;
+ex:M a msf:MixingStep ; rdfs:label "Mixing"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stepConsumes ex:J1 , ex:J2 ; msf:stepProduces ex:F .
 

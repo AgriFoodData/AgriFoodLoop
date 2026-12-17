@@ -1,4 +1,4 @@
-TBox triples: 876
+TBox triples: 986
 declared classes: 79 (57 AFL-MSF, 22 external stubs)
 object properties: 53 (33 AFL-MSF); datatype properties: 15 (14 AFL-MSF)
 AllDisjointClasses axioms: 15, inducing 33 disjoint pairs

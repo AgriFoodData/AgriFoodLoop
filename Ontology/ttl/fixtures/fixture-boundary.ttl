@@ -5,13 +5,13 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 
 ########################################################################
-# P8 — Grenzwertfixture: zwei Ein-Schritt-Systeme ohne Nebenwirkungen.
-#   X prüft (M) mit τ = 0,010 kg, Y prüft (S) mit τ_s = 0,001 kg.
-#   Der Harness verschiebt einen Ausgang um τ−ε, τ und τ+ε (ε = 10 % von τ).
-#   Zusammensetzung unvollständig (nur Wasser), daher nur Obergrenze der Summe.
+# P8 — tolerance boundary fixture: two one-step systems without side effects.
+#   X checks (M) with τ = 0.010 kg, Y checks (S) with τ_s = 0.001 kg.
+#   The harness shifts one output by τ−ε, τ and τ+ε (ε = 10 % of τ).
+#   Composition incomplete (water only), hence only an upper bound for the sum.
 ########################################################################
 
-ex:bsys a msf:ProductionSystem ; rdfs:label "Grenzwertsystem"@de ;
+ex:bsys a msf:ProductionSystem ; rdfs:label "Tolerance boundary system"@en ;
     obo:BFO_0000117 ex:X , ex:Fin , ex:Fout , ex:Y , ex:Gin , ex:Gout .
 
 ex:X a msf:TransformationStep ; msf:balanceToleranceKg "0.010"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;

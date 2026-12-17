@@ -5,15 +5,15 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 
 ########################################################################
-# P3 — Zwei Lieferchargen mit unterschiedlichem Trockenmassegehalt
-#   A: 400 kg (15 % TM), B: 250 kg (16 % TM) werden gemeinsam gepresst.
-#   Saft-Koeffizient Trockenmasse 0,6 -> erwartete Zurechnung 36 kg (A), 24 kg (B).
+# P3 — two delivery lots with different dry-matter content
+#   A: 400 kg (15 % DM) and B: 250 kg (16 % DM) are pressed together.
+#   Juice coefficient for dry matter 0.6 -> expected attribution 36 kg (A), 24 kg (B).
 ########################################################################
 
-ex:line a msf:ProductionSystem ; rdfs:label "Presslinie zwei Lose"@de ;
+ex:line a msf:ProductionSystem ; rdfs:label "Pressing line with two lots"@en ;
     obo:BFO_0000117 ex:S1 , ex:FA , ex:FB , ex:FJ , ex:FP .
 
-ex:S1 a msf:SeparationStep ; rdfs:label "Pressen"@de ;
+ex:S1 a msf:SeparationStep ; rdfs:label "Pressing"@en ;
     msf:balanceToleranceKg "0.01"^^xsd:decimal ; msf:substanceToleranceKg "0.001"^^xsd:decimal ;
     msf:stepConsumes ex:A , ex:B ; msf:stepProduces ex:J , ex:P ;
     msf:hasTransferCoefficient ex:tcWJ , ex:tcWP , ex:tcDJ , ex:tcDP .
