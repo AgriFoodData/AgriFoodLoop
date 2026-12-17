@@ -4,6 +4,9 @@ The v0.4.1 files are kept unchanged in `ttl/v0.4.1/`.
 
 ## Ontology (`agrifoodloop-msf.ttl`)
 
+- **Authors:** the five authors of the GIL 2027 paper are listed as `dcterms:creator` with
+  their ORCID iDs (each with an `rdfs:label`), alongside Bonn Systems GmbH; the former
+  `dcterms:contributor` entry is dropped. Annotations only, no logical change.
 - **Release defect fixed:** 12 annotation properties (Dublin Core, VANN, SKOS) and
   `skos:Concept` are declared. ROBOT 1.9.10 now finds the ontology in the OWL 2 DL profile
   instead of reporting 98 profile violations.

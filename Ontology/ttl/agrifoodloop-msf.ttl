@@ -30,16 +30,27 @@ Rollenbezugseinheit). Materialportionen werden entlang vier orthogonaler Achsen 
 ProductRole) und Qualitäten (extensive: Mass/Volume/EnergyContent; intensive: Temperature/Density/
 MoistureContent/pH/StateOfMatter). Massen-/Substanzbilanz und Rollen-Kohärenz werden über SHACL erzwungen."""@de ;
     dcterms:creator "Bonn Systems GmbH" ;
-    dcterms:contributor "Jan (CTO, Bonn Systems)" ;
+    dcterms:creator <https://orcid.org/0000-0002-3935-4119> ,   # Jan Christian Redlich
+                    <https://orcid.org/0009-0001-6570-6958> ,   # Peter Kloke
+                    <https://orcid.org/0009-0006-2745-8312> ,   # Karam Tomotaki-Dawoud
+                    <https://orcid.org/0000-0003-1575-5046> ,   # Daniel Pleissner
+                    <https://orcid.org/0000-0002-8104-3904> ;   # Sebastian Bosse
     dcterms:source "AgriFoodLoop (FKZ: 01MN26010A)" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     owl:versionInfo "0.5.0" ;
     dcterms:created "2026-07-09"^^xsd:date ;
-    dcterms:modified "2026-10-29"^^xsd:date ;
+    dcterms:modified "2026-12-17"^^xsd:date ;
     vann:preferredNamespacePrefix "msf" ;
     vann:preferredNamespaceUri "https://w3id.org/agrifoodloop/msf#" ;
     rdfs:comment "Empfohlene owl:imports in Produktion: BFO 2020, RO, OBI, PROV-O, QUDT, SOSA/SSN, FoodOn, AGRO (Agronomy Ontology). Externe Terme hier als MIREOT-Stubs (offline-validierbar)."@de ;
     rdfs:comment "v0.5.0: Deklarationen für das OWL-2-DL-Profil; Bestandsportionen (openingStock/closingStock); Zusammensetzungssemantik (containedInSubstance, compositionComplete, fractionBasis); Substanztoleranz je Knoten; Kernstoffe Wasser, Trockenmasse, Stickstoff; zehnter FLW-Verbleib."@de .
+
+# Autorinnen und Autoren (ORCID iDs), Reihenfolge wie im GIL-2027-Beitrag
+<https://orcid.org/0000-0002-3935-4119> rdfs:label "Jan Christian Redlich" .
+<https://orcid.org/0009-0001-6570-6958> rdfs:label "Peter Kloke" .
+<https://orcid.org/0009-0006-2745-8312> rdfs:label "Karam Tomotaki-Dawoud" .
+<https://orcid.org/0000-0003-1575-5046> rdfs:label "Daniel Pleissner" .
+<https://orcid.org/0000-0002-8104-3904> rdfs:label "Sebastian Bosse" .
 
 ########################################################################
 # MIREOT-Stubs — BFO-Wirbelsäule (vollständig verdrahtet: entity -> ...)
