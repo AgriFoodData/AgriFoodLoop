@@ -1,5 +1,5 @@
 #!/bin/bash
-# Consistency of AFL-MSF v0.5.0 under full upper-level imports instead of the MIREOT stubs.
+# Consistency of AFL-MSF v1.0.0 under full upper-level imports instead of the MIREOT stubs.
 # Run from Ontology/:  ROBOT="java -jar robot.jar" ./imports_check.sh   -> results_imports.txt
 # Imported in full: BFO 2020 core, RO core (release 2026-09-04), PROV-O (2013-04-30), SOSA.
 # Not checked: FoodOn, OBI and QUDT (too large for this harness).

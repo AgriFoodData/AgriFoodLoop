@@ -3,7 +3,7 @@ OWL 2 DL profile, ttl/v0.4.1/agrifoodloop-msf.ttl: 98 violations
      95 Use of undeclared annotation property
       3 Use of undeclared class
 OWL 2 DL profile, ttl/agrifoodloop-msf.ttl: in profile
-ROBOT measure, v0.5.0:
+ROBOT measure, v1.0.0:
    abox_axiom_count	23
    annotation_property_count	18
    class_count	79

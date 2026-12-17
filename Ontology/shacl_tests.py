@@ -1,4 +1,4 @@
-"""SHACL test matrix for AFL-MSF v0.5.0 (42 tests).
+"""SHACL test matrix for AFL-MSF v1.0.0 (42 tests).
 
 Run from Ontology/:  python shacl_tests.py
 Writes results_shacl.txt (readable) and results_shacl.tsv (one row per test).
@@ -28,7 +28,7 @@ APPLE, ALGAE = "ttl/agrifoodloop-msf-example.ttl", "ttl/agrifoodloop-msf-example
 FIX = lambda n: f"ttl/fixtures/fixture-{n}.ttl"
 
 OG = Graph().parse(ONT)
-SG = {"v0.5.0": Graph().parse(SHAPES), "v0.4.1": Graph().parse(OLD_SHAPES)}
+SG = {"v1.0.0": Graph().parse(SHAPES), "v0.4.1": Graph().parse(OLD_SHAPES)}
 D = lambda v: Literal(str(v), datatype=XSD.decimal)
 
 def owners(sg):
@@ -41,7 +41,7 @@ OWN = {k: owners(v) for k, v in SG.items()}
 
 def short(x): return str(x).split('#')[-1]
 
-def run(g, version="v0.5.0"):
+def run(g, version="v1.0.0"):
     # Ontology and data are validated as one graph. pySHACL's ont_graph option only copies
     # class and property axioms ("inoculation"), not facts about ontology individuals such
     # as msf:nitrogen msf:containedInSubstance msf:dryMatter, which the shapes rely on.
@@ -204,7 +204,7 @@ def fmt(res):
 
 if __name__ == "__main__":
     lines, rows, ok_all = [], [], 0
-    lines.append(f"AFL-MSF v0.5.0 SHACL test matrix -- Python {platform.python_version()}, "
+    lines.append(f"AFL-MSF v1.0.0 SHACL test matrix -- Python {platform.python_version()}, "
                  f"rdflib {rdflib.__version__}, pySHACL {pyshacl.__version__}, inference=rdfs")
     for f in [ONT, SHAPES, APPLE, ALGAE] + [FIX(n) for n in ("two-lots", "split-merge", "storage", "nitrogen", "two-systems", "boundary")]:
         lines.append(f"  sha256 {hashlib.sha256(open(f, 'rb').read()).hexdigest()[:16]}  {f}")

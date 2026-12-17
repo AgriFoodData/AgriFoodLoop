@@ -1,4 +1,4 @@
-"""Competency questions B1-B4, R1-R5, K1-K2 against the published v0.5.0 examples.
+"""Competency questions B1-B4, R1-R5, K1-K2 against the v1.0.0 examples.
 
 Run from Ontology/:  python cq.py   -> results_cq.txt
 

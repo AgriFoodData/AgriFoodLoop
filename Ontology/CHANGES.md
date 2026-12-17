@@ -1,12 +1,23 @@
-# AFL-MSF v0.5.0 — changes since v0.4.1
+# AFL-MSF changes
 
-The v0.4.1 files are kept in `ttl/v0.4.1/`, changed only in their namespace.
+## 1.0.0 (2026-12-17)
 
-## Ontology (`agrifoodloop-msf.ttl`)
+First stable version. Model, shapes, examples and test results are those of 0.5.0.
 
-- **Namespace:** changed to `https://agrifooddata.github.io/AgriFoodLoop/msf#` (ontology IRI
-  without `#`) in the ontology, shapes, examples, test cases, scripts and the v0.4.1 files.
-  The IRIs are identifiers; they need not resolve.
+- **Namespace:** `https://agrifooddata.github.io/AgriFoodLoop/msf#` (ontology IRI without
+  `#`) in the ontology, shapes, examples, test cases, scripts and the v0.4.1 files, which
+  are otherwise unchanged. The IRIs are identifiers; they need not resolve.
+- **Citation:** `CITATION.cff` in the repository root; DOI for all versions
+  10.5281/zenodo.25339508.
+- **Version:** `owl:versionInfo` 1.0.0; version labels in shapes, examples, scripts and
+  results updated.
+
+## 0.5.0 — changes since 0.4.1
+
+DOI 10.5281/zenodo.25339509. The v0.4.1 files are kept in `ttl/v0.4.1/`.
+
+### Ontology (`agrifoodloop-msf.ttl`)
+
 - **Authors:** the five authors of the GIL 2027 paper are listed as `dcterms:creator` with
   their ORCID iDs (each with an `rdfs:label`), alongside Bonn Systems GmbH; the former
   `dcterms:contributor` entry is dropped. Annotations only, no logical change.
@@ -29,7 +40,7 @@ The v0.4.1 files are kept in `ttl/v0.4.1/`, changed only in their namespace.
   without stock change; identity rule for `msf:Batch` and `msf:BulkPortion`; topology classes
   refer to the system that has the flow as a direct part.
 
-## Shapes (`agrifoodloop-msf-shapes.ttl`, 24 instead of 12 node shapes)
+### Shapes (`agrifoodloop-msf-shapes.ttl`, 24 instead of 12 node shapes)
 
 - Severity is declared on the node shapes throughout. In v0.4.1 it sat inside the SPARQL
   constraints, where SHACL ignores it, so info-level checks were reported as violations
@@ -45,7 +56,7 @@ The v0.4.1 files are kept in `ttl/v0.4.1/`, changed only in their namespace.
   (`sh:Info`).
 - Role checks refer to the system or step in which the role is realised.
 
-## Examples
+### Examples
 
 - **Apple juice:** marked as a hypothetical, didactic scenario; plausible contents (juice 12 %,
   pomace 24 % dry matter); coefficients with eight decimals; coefficients at S2; explicit
@@ -54,7 +65,7 @@ The v0.4.1 files are kept in `ttl/v0.4.1/`, changed only in their namespace.
   preparation and harvest. The values are not stoichiometrically reconciled (CO2 supply, O2
   release, water); there is no element balance.
 
-## Test cases (new)
+### Test cases (new)
 
 Six small test cases in `ttl/fixtures/`: two lots, split and merge, storage with opening and
 closing stock, nitrogen within dry matter, the pomace in two systems (pectin product with 9 kg

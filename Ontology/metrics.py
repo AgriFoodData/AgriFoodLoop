@@ -1,4 +1,4 @@
-"""Inventory of the v0.5.0 TBox, shapes and examples (complements ROBOT measure).
+"""Inventory of the v1.0.0 TBox, shapes and examples (complements ROBOT measure).
 
 Run from Ontology/:  python metrics.py   -> results_metrics.txt (ROBOT output is appended by run_all.sh)
 """

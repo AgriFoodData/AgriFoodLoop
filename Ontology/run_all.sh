@@ -2,7 +2,7 @@
 # Regenerates every results_* file. Run from Ontology/:
 #   pip install -r requirements.txt
 #   ROBOT="java -jar robot.jar" JAVA=java ./run_all.sh
-# Needs Java 17 (ROBOT 1.9.10) and network access for imports_check.sh.
+# Needs Java 17 or later (ROBOT 1.9.10) and network access for imports_check.sh.
 set -eu
 ROBOT=${ROBOT:-"java -jar robot.jar"}
 PY=${PY:-python3}
@@ -18,7 +18,7 @@ PY=${PY:-python3}
   done
   rm -f profile.txt
   $ROBOT measure --input ttl/agrifoodloop-msf.ttl --metrics extended --format tsv --output measure.tsv > /dev/null 2>&1
-  echo "ROBOT measure, v0.5.0:"
+  echo "ROBOT measure, v1.0.0:"
   grep -E '^(class_count|obj_property_count|dataproperty_count|annotation_property_count|individual_count|logical_axiom_count|tbox_axiom_count|rbox_axiom_count|abox_axiom_count|signature_entity_count)\b' measure.tsv | cut -f1,2 | sed 's/^/   /'
   rm -f measure.tsv
 } | tee results_robot.txt

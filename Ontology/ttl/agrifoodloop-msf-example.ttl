@@ -11,7 +11,7 @@
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 
 ########################################################################
-# Beispiel Apfelsaft (v0.5.0) — hypothetisches, didaktisches Testszenario
+# Beispiel Apfelsaft (v1.0.0) — hypothetisches, didaktisches Testszenario
 #   S1 Pressen -> [Rohsafttank: Storage] -> S2 Pasteurisieren
 #   Hauptstrom Saft; Reststoffströme Trester (Koppelprodukt) und
 #   Wasserdampf (Emission). Stoffe: Wasser, Trockenmasse (msf:water, msf:dryMatter).

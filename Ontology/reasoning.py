@@ -1,4 +1,4 @@
-"""HermiT consistency, classification timing and the disjointness mutation test (v0.5.0).
+"""HermiT consistency, classification timing and the disjointness mutation test (v1.0.0).
 
 Run from Ontology/:  JAVA=/path/to/java python reasoning.py   -> results_reasoning.txt
 owlready2 bundles HermiT; JAVA selects the Java runtime (default: java on PATH).

@@ -6,7 +6,7 @@
 @prefix obo:  <http://purl.obolibrary.org/obo/> .
 
 ########################################################################
-# SHACL-Shapes — AFL-MSF v0.5.0
+# SHACL-Shapes — AFL-MSF v1.0.0
 #
 # Ergebnisschwere als fachlicher Status je Bilanzobjekt:
 #   sh:Violation  Bilanz/Invariante verletzt

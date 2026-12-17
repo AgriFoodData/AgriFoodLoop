@@ -1,15 +1,15 @@
-owlready2 0.51 (bundled HermiT), openjdk version "17.0.21" 2026-10-20, Apple M5 Pro, Darwin arm64
+owlready2 0.51 (bundled HermiT), openjdk version "21.0.13.1" 2026-11-17, Apple M5 Pro, Darwin arm64
 
 Consistency and unsatisfiable classes (HermiT); classification time median of 3 runs:
-   TBox only          consistent=True unsatisfiable=0 time=0.34 s (min/max 0.33/0.55)
-   apple juice        consistent=True unsatisfiable=0 time=0.37 s (min/max 0.37/0.42)
-   microalgae PBR     consistent=True unsatisfiable=0 time=0.43 s (min/max 0.42/0.47)
-   two lots           consistent=True unsatisfiable=0 time=0.45 s
-   split and merge    consistent=True unsatisfiable=0 time=0.41 s
-   storage            consistent=True unsatisfiable=0 time=0.42 s
-   nitrogen           consistent=True unsatisfiable=0 time=0.47 s
-   two systems        consistent=True unsatisfiable=0 time=0.40 s
-   boundary           consistent=True unsatisfiable=0 time=0.34 s
+   TBox only          consistent=True unsatisfiable=0 time=0.24 s (min/max 0.24/0.30)
+   apple juice        consistent=True unsatisfiable=0 time=0.25 s (min/max 0.25/0.26)
+   microalgae PBR     consistent=True unsatisfiable=0 time=0.26 s (min/max 0.24/0.27)
+   two lots           consistent=True unsatisfiable=0 time=0.25 s
+   split and merge    consistent=True unsatisfiable=0 time=0.25 s
+   storage            consistent=True unsatisfiable=0 time=0.23 s
+   nitrogen           consistent=True unsatisfiable=0 time=0.24 s
+   two systems        consistent=True unsatisfiable=0 time=0.25 s
+   boundary           consistent=True unsatisfiable=0 time=0.24 s
 
 Disjointness mutation test: 15 AllDisjointClasses axioms
     1 Batch / BulkPortion                                          pairs= 1 effective=1

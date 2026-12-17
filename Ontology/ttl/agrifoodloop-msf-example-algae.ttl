@@ -12,7 +12,7 @@
 @prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
 
 ########################################################################
-# Beispiel Mikroalgen-Photobioreaktor (v0.5.0) — Bezugsperiode 1 Tag
+# Beispiel Mikroalgen-Photobioreaktor (v1.0.0) — Bezugsperiode 1 Tag
 #   Quelle Prozesswasser --> Aufbereitung --> (Nährmedium) --> PBR <-- CO2 (Quelle)
 #   PBR (reaktiv) --> Algensuspension --> Ernte/Zentrifuge --> Biomasse (Senke)
 #   Nebenströme: Filtrat (Abwasser), O2 (Emission), Rückwasser (Recycling)

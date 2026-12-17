@@ -1,8 +1,8 @@
-AFL-MSF v0.5.0 SHACL test matrix -- Python 3.13.12, rdflib 7.6.0, pySHACL 0.31.0, inference=rdfs
-  sha256 65a3407e3e80f9fa  ttl/agrifoodloop-msf.ttl
-  sha256 99ca67ef3bf860f2  ttl/agrifoodloop-msf-shapes.ttl
-  sha256 b3a2bbb3e1045efb  ttl/agrifoodloop-msf-example.ttl
-  sha256 cc478da967f9b68d  ttl/agrifoodloop-msf-example-algae.ttl
+AFL-MSF v1.0.0 SHACL test matrix -- Python 3.13.12, rdflib 7.6.0, pySHACL 0.31.0, inference=rdfs
+  sha256 cbcf172817912ce0  ttl/agrifoodloop-msf.ttl
+  sha256 13b894496b37826c  ttl/agrifoodloop-msf-shapes.ttl
+  sha256 8459170d90c85131  ttl/agrifoodloop-msf-example.ttl
+  sha256 a860bcb60a7b77be  ttl/agrifoodloop-msf-example-algae.ttl
   sha256 7bd770bb604f0b7a  ttl/fixtures/fixture-two-lots.ttl
   sha256 c9ab1a7143720af9  ttl/fixtures/fixture-split-merge.ttl
   sha256 30a9f3a4d5053df1  ttl/fixtures/fixture-storage.ttl

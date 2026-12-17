@@ -37,12 +37,13 @@ MoistureContent/pH/StateOfMatter). Massen-/Substanzbilanz und Rollen-Kohärenz w
                     <https://orcid.org/0000-0002-8104-3904> ;   # Sebastian Bosse
     dcterms:source "AgriFoodLoop (FKZ: 01MN26010A)" ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
-    owl:versionInfo "0.5.0" ;
+    owl:versionInfo "1.0.0" ;
     dcterms:created "2026-07-09"^^xsd:date ;
     dcterms:modified "2026-12-17"^^xsd:date ;
     vann:preferredNamespacePrefix "msf" ;
     vann:preferredNamespaceUri "https://agrifooddata.github.io/AgriFoodLoop/msf#" ;
     rdfs:comment "Empfohlene owl:imports in Produktion: BFO 2020, RO, OBI, PROV-O, QUDT, SOSA/SSN, FoodOn, AGRO (Agronomy Ontology). Externe Terme hier als MIREOT-Stubs (offline-validierbar)."@de ;
+    rdfs:comment "v1.0.0: erste stabile Fassung; Namensraum https://agrifooddata.github.io/AgriFoodLoop/msf#; Autoren mit ORCID iD. Inhaltlich wie v0.5.0."@de ;
     rdfs:comment "v0.5.0: Deklarationen für das OWL-2-DL-Profil; Bestandsportionen (openingStock/closingStock); Zusammensetzungssemantik (containedInSubstance, compositionComplete, fractionBasis); Substanztoleranz je Knoten; Kernstoffe Wasser, Trockenmasse, Stickstoff; zehnter FLW-Verbleib."@de .
 
 # Autorinnen und Autoren (ORCID iDs), Reihenfolge wie im GIL-2027-Beitrag
