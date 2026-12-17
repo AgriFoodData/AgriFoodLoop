@@ -2,7 +2,7 @@
 
 ## 1.0.0 (2026-12-17)
 
-First stable version. Model, shapes, examples and test results are those of 0.5.0.
+DOI [10.5281/zenodo.25341125](https://doi.org/10.5281/zenodo.25341125). First stable version. Model, shapes, examples and test results are those of 0.5.0.
 
 - **Namespace:** `https://agrifooddata.github.io/AgriFoodLoop/msf#` (ontology IRI without
   `#`) in the ontology, shapes, examples, test cases, scripts and the v0.4.1 files, which

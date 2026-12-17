@@ -1,5 +1,7 @@
 # AgriFoodLoop
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25341125.svg)](https://doi.org/10.5281/zenodo.25341125)
+
 Open artefacts of the AgriFoodLoop project, funded by the German Federal Ministry of Research,
 Technology and Space (BMFTR) under grant no. 01MN26010A.
 

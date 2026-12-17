@@ -4,6 +4,14 @@ type: software
 title: "AFL-MSF – Material and substance flow ontology with batch genealogy"
 version: 1.0.0
 date-released: 2026-12-17
+doi: 10.5281/zenodo.25341125
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25341125
+    description: "AFL-MSF v1.0.0"
+  - type: doi
+    value: 10.5281/zenodo.25339508
+    description: "All versions of AFL-MSF"
 repository-code: "https://github.com/AgriFoodData/AgriFoodLoop"
 license: CC-BY-4.0
 authors:
