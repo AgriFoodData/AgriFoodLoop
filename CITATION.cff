@@ -1,0 +1,53 @@
+cff-version: 1.2.0
+message: "If you use AFL-MSF, please cite it as below."
+type: software
+title: "AFL-MSF – Material and substance flow ontology with batch genealogy"
+version: 0.5.0
+date-released: 2026-12-17
+doi: 10.5281/zenodo.25339509
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25339509
+    description: "AFL-MSF v0.5.0"
+  - type: doi
+    value: 10.5281/zenodo.25339508
+    description: "All versions of AFL-MSF"
+repository-code: "https://github.com/AgriFoodData/AgriFoodLoop"
+license: CC-BY-4.0
+authors:
+  - given-names: Jan Christian
+    family-names: Redlich
+    affiliation: Bonn Systems GmbH
+    orcid: "https://orcid.org/0000-0002-3935-4119"
+  - given-names: Peter
+    family-names: Kloke
+    affiliation: Bonn Systems GmbH
+    orcid: "https://orcid.org/0009-0001-6570-6958"
+  - given-names: Karam
+    family-names: Tomotaki-Dawoud
+    affiliation: Fraunhofer Heinrich-Hertz-Institut (HHI)
+    orcid: "https://orcid.org/0009-0006-2745-8312"
+  - given-names: Daniel
+    family-names: Pleissner
+    affiliation: IFN Schönow e.V.
+    orcid: "https://orcid.org/0000-0003-1575-5046"
+  - given-names: Sebastian
+    family-names: Bosse
+    affiliation: Fraunhofer Heinrich-Hertz-Institut (HHI)
+    orcid: "https://orcid.org/0000-0002-8104-3904"
+abstract: >-
+  AFL-MSF is the material and substance flow ontology of the AgriFoodLoop
+  project (OWL 2 DL, aligned with BFO 2020). It represents flow-level balances
+  and batch genealogy over the same material portions and checks mass and
+  substance conservation per process node with SHACL. The release contains the
+  ontology, the SHACL shapes, two examples, six test cases and the harness that
+  reproduces the validation results.
+keywords:
+  - ontology
+  - OWL 2
+  - SHACL
+  - material flow analysis
+  - mass balance
+  - batch traceability
+  - food production
+  - BFO
